@@ -1,0 +1,11 @@
+[package]
+name = "logind-compatd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Scoped org.freedesktop.login1 D-Bus façade"
+
+[dependencies]
+dbus.workspace = true
+libc.workspace = true
+login-facts.workspace = true

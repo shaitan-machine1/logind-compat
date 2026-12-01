@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "https://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>SGLogin</vendor>
+  <action id="org.freedesktop.login1.power-off">
+    <description>Power off the system</description><message>Authentication is required to power off the system.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.freedesktop.login1.power-off-multiple-sessions">
+    <description>Power off while other users are logged in</description><message>Authentication is required to power off while other users are logged in.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.imply">org.freedesktop.login1.power-off</annotate>
+  </action>
+  <action id="org.freedesktop.login1.power-off-ignore-inhibit">
+    <description>Power off despite a shutdown inhibitor</description><message>Authentication is required to power off while an application is blocking shutdown.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.imply">org.freedesktop.login1.power-off</annotate>
+  </action>
+  <action id="org.freedesktop.login1.reboot">
+    <description>Reboot the system</description><message>Authentication is required to reboot the system.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.freedesktop.login1.reboot-multiple-sessions">
+    <description>Reboot while other users are logged in</description><message>Authentication is required to reboot while other users are logged in.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.imply">org.freedesktop.login1.reboot</annotate>
+  </action>
+  <action id="org.freedesktop.login1.suspend">
+    <description>Suspend the system</description><message>Authentication is required to suspend the system.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.freedesktop.login1.suspend-multiple-sessions">
+    <description>Suspend while other users are logged in</description><message>Authentication is required to suspend while other users are logged in.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.imply">org.freedesktop.login1.suspend</annotate>
+  </action>
+  <action id="org.freedesktop.login1.inhibit-block-shutdown">
+    <description>Block system shutdown</description><message>Authentication is required to block system shutdown.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.imply">org.freedesktop.login1.inhibit-delay-shutdown org.freedesktop.login1.inhibit-block-sleep org.freedesktop.login1.inhibit-delay-sleep</annotate>
+  </action>
+  <action id="org.freedesktop.login1.inhibit-block-sleep">
+    <description>Block system sleep</description><message>Authentication is required to block system sleep.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.imply">org.freedesktop.login1.inhibit-delay-sleep</annotate>
+  </action>
+  <action id="org.freedesktop.login1.inhibit-delay-shutdown">
+    <description>Delay system shutdown</description><message>Authentication is required to delay system shutdown.</message>
+    <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.imply">org.freedesktop.login1.inhibit-delay-sleep</annotate>
+  </action>
+  <action id="org.freedesktop.login1.inhibit-delay-sleep">
+    <description>Delay system sleep</description><message>Authentication is required to delay system sleep.</message>
+    <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+</policyconfig>

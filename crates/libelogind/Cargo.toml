@@ -1,0 +1,15 @@
+[package]
+name = "libelogind"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Scoped versioned libelogind C ABI for SGLogin"
+
+[lib]
+name = "elogind_compat"
+crate-type = ["staticlib"]
+
+[dependencies]
+dbus.workspace = true
+libc.workspace = true
+login-facts.workspace = true

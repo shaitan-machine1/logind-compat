@@ -1,0 +1,32 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "https://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node>
+  <interface name="org.freedesktop.login1.Manager">
+    <method name="PowerOff"><arg type="b" direction="in" name="interactive"/></method>
+    <method name="Reboot"><arg type="b" direction="in" name="interactive"/></method>
+    <method name="Suspend"><arg type="b" direction="in" name="interactive"/></method>
+    <method name="PowerOffWithFlags"><arg type="t" direction="in" name="flags"/></method>
+    <method name="CanPowerOff"><arg type="s" direction="out"/></method>
+    <method name="CanReboot"><arg type="s" direction="out"/></method>
+    <method name="CanSuspend"><arg type="s" direction="out"/></method>
+    <method name="CanHibernate"><arg type="s" direction="out"/></method>
+    <method name="CanHybridSleep"><arg type="s" direction="out"/></method>
+    <method name="Inhibit"><arg type="s" direction="in" name="what"/><arg type="s" direction="in" name="who"/><arg type="s" direction="in" name="why"/><arg type="s" direction="in" name="mode"/><arg type="h" direction="out"/></method>
+    <method name="GetSession"><arg type="s" direction="in"/><arg type="o" direction="out"/></method>
+    <method name="GetSessionByPID"><arg type="u" direction="in"/><arg type="o" direction="out"/></method>
+    <property name="LidClosed" type="b" access="read"/>
+    <property name="PreparingForSleep" type="b" access="read"/>
+    <property name="PreparingForShutdown" type="b" access="read"/>
+    <property name="InhibitDelayMaxUSec" type="t" access="read"/>
+    <property name="BlockInhibited" type="s" access="read"/>
+    <property name="DelayInhibited" type="s" access="read"/>
+    <signal name="PrepareForSleep"><arg type="b"/></signal>
+    <signal name="PrepareForShutdown"><arg type="b"/></signal>
+  </interface>
+  <interface name="org.freedesktop.DBus.Introspectable"><method name="Introspect"><arg type="s" direction="out"/></method></interface>
+  <interface name="org.freedesktop.DBus.Peer"><method name="Ping"/></interface>
+  <interface name="org.freedesktop.DBus.Properties">
+    <method name="Get"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="out"/></method>
+    <method name="GetAll"><arg type="s" direction="in"/><arg type="a{sv}" direction="out"/></method>
+    <signal name="PropertiesChanged"><arg type="s"/><arg type="a{sv}"/><arg type="as"/></signal>
+  </interface>
+</node>

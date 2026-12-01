@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = ["crates/libelogind", "crates/login-facts", "crates/logind-compatd", "crates/loginctl"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+dbus = "0.9.12"
+libc = "0.2"
+login-facts = { path = "crates/login-facts" }

@@ -1,0 +1,10 @@
+[package]
+name = "login-facts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Synchronous SGLogin session and seat fact readers"
+
+[dependencies]
+dbus.workspace = true
+libc.workspace = true
