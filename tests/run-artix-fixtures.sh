@@ -142,9 +142,9 @@ fi
 tester_shell=/bin/sh
 [[ $mode != pam ]] || tester_shell=/fixture-shell/login-shell
 printf '%s\n' 'root:x:0:0:root:/root:/bin/sh' 'polkitd:x:102:102:polkitd:/:/usr/bin/nologin' \
-    'sshd:x:99:99:sshd:/var/empty:/usr/bin/nologin' \
+    'nobody:x:65534:65534:nobody:/var/empty:/usr/bin/nologin' \
     "tester:x:1000:1000:tester:/home/test:$tester_shell" > "$stage/passwd"
-printf '%s\n' 'root:x:0:' 'wheel:x:10:' 'sshd:x:99:' 'polkitd:x:102:' 'tester:x:1000:' > "$stage/group"
+printf '%s\n' 'root:x:0:' 'wheel:x:10:' 'nobody:x:65534:' 'polkitd:x:102:' 'tester:x:1000:' > "$stage/group"
 common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session
     --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64
     --proc /proc --dev /dev --tmpfs /dev/shm --tmpfs /run --tmpfs /tmp --tmpfs /sys --tmpfs /var --tmpfs /home
