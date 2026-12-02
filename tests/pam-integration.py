@@ -133,12 +133,9 @@ scope_timeout = "200ms"
         os.chown(home, 1000, 1000)
         master, slave = pty.openpty()
         try:
-            vt = sp.Popen(['setsid', '--ctty', '/usr/bin/login', '-f', 'tester'],
+            vt = sp.Popen(['/usr/bin/login', '-p', '-f', 'tester'], start_new_session=True,
                           stdin=slave, stdout=slave, stderr=slave)
             children.append(vt)
-        finally:
-            os.close(slave)
-        try:
             sid = observe(lambda: os.read(master, 4096), master)
             getter('sd_session_get_class', sid, -errno.ENODATA)
             tty = c.c_void_p()
@@ -148,6 +145,7 @@ scope_timeout = "200ms"
             os.write(master, b'close\n')
             assert vt.wait(timeout=10) == 0
         finally:
+            os.close(slave)
             os.close(master)
         wait(lambda: sdk.sd_get_sessions(None) == 0, 'stock login scope cleanup')
 
