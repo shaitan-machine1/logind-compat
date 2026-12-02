@@ -61,7 +61,7 @@ def run(mode):
             unique = line(child)
             record(child.pid, ready='1', XDG_SEAT='seat0', XDG_SESSION_CLASS='user')
             move(child.pid)
-            snap = start([PROBE, 'snapshot', str(child.pid), unique], stdin=sp.PIPE)
+            snap = start([PROBE, 'snapshot', str(child.pid), unique, str(int(mode == 'artix'))], stdin=sp.PIPE)
             assert line(snap) == 'captured'
             service = MOUNT / 'sessiond/user/1000/service'
             service.mkdir()
@@ -98,7 +98,11 @@ def run(mode):
             assert chosen(SCOPE, dict(os.environ, DBUS_STARTER_BUS_TYPE='system', DBUS_STARTER_ADDRESS=user)) == system
             assert chosen(None, dict(os.environ, DBUS_STARTER_ADDRESS=user)) == user
             assert chosen(service, dict(os.environ, DBUS_SESSION_BUS_ADDRESS='unix:path=/run/absent')).startswith('errno ')
-            print('Credential masks, stable snapshots, saved field errors and bus routing passed')
+            routing = start([PROBE, 'default'], stdin=sp.PIPE)
+            for scope, address in [(MOUNT, system), (SCOPE, user), (service, user), (MOUNT, system)]:
+                move(routing.pid, scope)
+                assert command(routing).split(',')[0] == address
+            print('Credential masks, stable snapshots, broker PID fallback, saved errors and bus routing passed')
             if mode != 'artix':
                 return
 
@@ -116,16 +120,9 @@ def run(mode):
             count = sp.check_output([*SETUID, PROBE, 'count'], text=True, timeout=5).strip()
             assert int(count) == -errno.EIO, count
             failed = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
-            event = select.select([failed.stdout], [], [], 5)[0]
-            assert event, 'read failure left the new connection waiting for Hello'
-            if failed.stdout.readline().strip() == 'ready':
-                assert command(failed) == 'denied', 'new connection granted console policy after a read error'
-            else:
-                assert failed.wait(timeout=5) != 0, 'read failure unexpectedly accepted a new connection'
-            sp.run(reload, timeout=5, stdout=sp.DEVNULL)
-            result = command(early)
-            assert result in ('allowed', 'denied')
-            print('Stock policy after read-error reload:', result)
+            assert failed.wait(timeout=5) != 0, 'stock Artix D-Bus accepted Hello after a read error'
+            sp.run(reload, check=True, timeout=5, stdout=sp.DEVNULL)
+            assert command(early) == 'allowed', 'failed policy refresh lost the previous policy'
             attributes(SCOPE, {'ready': '1'})
             seatless = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
             assert line(seatless) == 'ready' and command(seatless) == 'denied'
@@ -144,11 +141,20 @@ def run(mode):
             def status():
                 return int(sp.check_output([PROBE, 'pam', str(pam), 'tester'], text=True, timeout=6).strip())
             assert status() != 0, 'stock pam_limits failed to reject excess login'
+            subject.stdin.close()
+            assert subject.wait(timeout=6) == 0
+            assert status() != 0, 'stock PAM stopped counting a public scope after master exit'
             attributes(second, {'ready': '1', 'REMOTE_HOST': '192.0.2.1'})
             assert status() == 0, 'stock PAM counted a missing class or failed to load'
             attributes(second, {'XDG_SESSION_CLASS': 'user'})
             assert status() == 0, 'stock PAM counted an unpublished scope'
-            print('Stock pam_limits rejection, class absence, and unpublished inventory passed')
+            limit.write_text('* hard maxsyslogins 2\n')
+            attributes(second, {'ready': '1'})
+            third = record(os.getpid(), sid='a' + SID[1:], ready='1')
+            assert status() != 0, 'stock PAM did not count classless scopes for maxsyslogins'
+            third.rmdir()
+            assert status() == 0, 'stock PAM counted a scope after deletion'
+            print('Stock pam_limits per-user/raw counts, class absence, and public scope lifetime passed')
         finally:
             for child in reversed(children):
                 if child.poll() is None:

@@ -36,9 +36,28 @@ static void session_snapshot(sd_bus_creds *creds) {
         assert(owner == 1000);
 }
 
-static void snapshot(pid_t pid, const char *name) {
-        sd_bus *bus = NULL;
-        sd_bus_creds *numeric, *by_fd, *broker, *slice;
+static void verify_broker_fd(sd_bus *bus, const char *name, int expected) {
+        sd_bus_message *reply = NULL;
+        int found = 0, r;
+        check(sd_bus_call_method(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus",
+                                 "org.freedesktop.DBus", "GetConnectionCredentials", NULL, &reply,
+                                 "s", name));
+        assert(sd_bus_message_enter_container(reply, 'a', "{sv}") > 0);
+        while ((r = sd_bus_message_enter_container(reply, 'e', "sv")) > 0) {
+                const char *key;
+                assert(sd_bus_message_read(reply, "s", &key) > 0);
+                found |= strcmp(key, "ProcessFD") == 0;
+                check(sd_bus_message_skip(reply, "v"));
+                check(sd_bus_message_exit_container(reply));
+        }
+        check(r);
+        assert(found == expected);
+        sd_bus_message_unref(reply);
+}
+
+static void snapshot(pid_t pid, const char *name, int expect_broker_fd) {
+        sd_bus *bus = NULL, *no_fds = NULL;
+        sd_bus_creds *numeric, *by_fd, *broker, *fallback, *slice, *user_slice;
         int fd = syscall(SYS_pidfd_open, pid, 0);
         assert(fd >= 0);
         check(sd_bus_creds_new_from_pid(&numeric, pid, LOGIN));
@@ -50,7 +69,21 @@ static void snapshot(pid_t pid, const char *name) {
         assert(!(sd_bus_creds_get_mask(slice) & SD_BUS_CREDS_SESSION));
         assert(sd_bus_creds_get_augmented_mask(slice) & SD_BUS_CREDS_SLICE);
         check(sd_bus_open_system(&bus));
+        if (expect_broker_fd)
+                verify_broker_fd(bus, name, 1);
         check(sd_bus_get_name_creds(bus, name, LOGIN | SD_BUS_CREDS_AUGMENT, &broker));
+        check(sd_bus_get_name_creds(bus, name, SD_BUS_CREDS_USER_SLICE | SD_BUS_CREDS_AUGMENT, &user_slice));
+        assert(sd_bus_creds_get_mask(user_slice) == (SD_BUS_CREDS_PID | SD_BUS_CREDS_USER_SLICE));
+        assert(sd_bus_creds_get_augmented_mask(user_slice) == SD_BUS_CREDS_USER_SLICE);
+        assert(sd_bus_creds_get_user_slice(user_slice, &not_present) == -ENODATA);
+        check(sd_bus_new(&no_fds));
+        check(sd_bus_set_address(no_fds, getenv("DBUS_SYSTEM_BUS_ADDRESS")));
+        check(sd_bus_set_bus_client(no_fds, 1));
+        check(sd_bus_negotiate_fds(no_fds, 0));
+        check(sd_bus_start(no_fds));
+        verify_broker_fd(no_fds, name, 0);
+        check(sd_bus_get_name_creds(no_fds, name, LOGIN | SD_BUS_CREDS_AUGMENT, &fallback));
+        assert((sd_bus_creds_get_augmented_mask(fallback) & LOGIN) == LOGIN);
         assert((sd_bus_creds_get_augmented_mask(numeric) & LOGIN) == LOGIN);
         assert((sd_bus_creds_get_augmented_mask(by_fd) & LOGIN) == LOGIN);
         assert((sd_bus_creds_get_augmented_mask(broker) & LOGIN) == LOGIN);
@@ -60,6 +93,10 @@ static void snapshot(pid_t pid, const char *name) {
         session_snapshot(numeric);
         session_snapshot(by_fd);
         session_snapshot(broker);
+        session_snapshot(fallback);
+        sd_bus_creds_unref(fallback);
+        sd_bus_creds_unref(user_slice);
+        sd_bus_unref(no_fds);
         sd_bus_creds_unref(numeric);
         sd_bus_creds_unref(by_fd);
         sd_bus_creds_unref(broker);
@@ -101,8 +138,8 @@ int main(int argc, char **argv) {
                 assert(getchar() == EOF);
                 sd_bus_unref(bus);
         } else if (strcmp(argv[1], "snapshot") == 0) {
-                assert(argc == 4);
-                snapshot(atoi(argv[2]), argv[3]);
+                assert(argc == 5);
+                snapshot(atoi(argv[2]), argv[3], atoi(argv[4]));
         } else if (strcmp(argv[1], "unavailable") == 0) {
                 assert(argc == 5);
                 unavailable(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
@@ -117,6 +154,21 @@ int main(int argc, char **argv) {
                 check(sd_bus_get_address(bus, &address));
                 puts(address);
                 sd_bus_unref(bus);
+        } else if (strcmp(argv[1], "default") == 0) {
+                sd_bus *system = NULL, *user = NULL;
+                int r = sd_bus_default_system(&system);
+                check(r);
+                r = sd_bus_default_user(&user);
+                check(r);
+                for (int c; (c = getchar()) != EOF;) {
+                        if (c != '\n') continue;
+                        const char *address = NULL;
+                        check(sd_bus_get_address(SD_BUS_DEFAULT, &address));
+                        puts(address);
+                        fflush(stdout);
+                }
+                sd_bus_unref(user);
+                sd_bus_unref(system);
         } else if (strcmp(argv[1], "pam") == 0) {
                 pam_handle_t *pam = NULL;
                 struct pam_conv conv = { conversation, NULL };

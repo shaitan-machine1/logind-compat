@@ -6,9 +6,11 @@ nested-Wayland tests, not an installation or a boot test. They use the host's
 baseline shared libraries, plus the pinned Artix client archives and the
 explicitly staged SGLogin libraries. Use a recent bubblewrap with Linux overlay
 support, libarchive (`bsdtar`), D-Bus tools, Python with `dbus` and GI, and
-`util-linux` (`setpriv`). For the desktop use Weston with the headless backend,
-Mesa software EGL and fonts. Exit 77 means prerequisites are unavailable,
-not that a test passed.
+`util-linux` (`setpriv`), and a writable cgroup v2 mount. The runner must
+exclusively create `/sys/fs/cgroup/sglogin-tests`; each namespace sees only
+its own empty subtree of that root. It never adopts a pre-existing root.
+For the desktop use Weston with the headless backend, Mesa software EGL and
+fonts. Exit 77 means prerequisites are unavailable, not that a test passed.
 
 ## Build and run
 
@@ -18,7 +20,7 @@ cargo fmt --all -- --check
 cargo test --locked --workspace --all-targets
 cargo clippy --locked --workspace --all-targets -- -D warnings
 make
-cargo build --locked -p libelogind --example facts-fixture
+cargo build --locked -p elogind-backend --example facts-fixture
 
 # Choose the multiseatd checkout or the seat-powerd package being tested:
 export MULTISEATD_SRC=/absolute/path/to/multiseatd
@@ -28,26 +30,32 @@ export SGLOGIN_SEAT_POWERD="$MULTISEATD_SRC/target/debug/seat-powerd"
 export SGLOGIN_ROOT_RUNNER=sudo  # sudo -n; used only for disposable namespaces
 export CACHE="$HOME/.cache/sglogin-artix-fixtures"
 tests/run-artix-fixtures.sh fetch "$CACHE"
+tests/run-artix-fixtures.sh base "$CACHE"  # On Artix with stock D-Bus and stock PAM
 tests/run-artix-fixtures.sh private "$CACHE"
 tests/run-artix-fixtures.sh polkit "$CACHE"
 tests/run-artix-fixtures.sh networkmanager "$CACHE"
 tests/run-artix-fixtures.sh upower "$CACHE"
 ```
 
-`private` does not download anything and is sufficient for local monitor and
-recording effect regression tests. `SGLOGIN_LIBELOGIND`, `SGLOGIN_COMPATD`,
-`SGLOGIN_LOGINCTL`, and `SGLOGIN_FACTS_FIXTURE` can point at alternate build
-outputs by absolute path. The default archive cache survives deletion of
+`base` uses an isolated stock Artix D-Bus broker and PAM configuration to
+check `at_console` before and after the marker, across reload, and on read
+errors; it then checks stock `pam_limits` counting. `private` does not download
+anything; it includes credential snapshots and automatic bus routing plus the
+monitor and recording effect regressions. Alternate outputs can be supplied
+via absolute `SGLOGIN_LIBELOGIND`, `SGLOGIN_LIBELOGIND_INCLUDE` (the directory
+containing `systemd/sd-bus.h`), `SGLOGIN_COMPATD`, `SGLOGIN_LOGINCTL`, and
+`SGLOGIN_FACTS_FIXTURE`. A caller-supplied `SGLOGIN_FIXTURE_DEPS` can point at
+the `usr` subtree of extracted, matching distro dependencies for Python, GI
+and clients; no installation is needed. The default archive cache survives deletion of
 `/tmp`. Archive versions and SHA-256 digests are in `artix-x86_64.lock` and
 verified before unpacking. Use `SGLOGIN_ARTIX_MIRROR` to select another mirror
 ending in `/repos`; if mirrors have rotated, place the exact archives in the
 cache. An empty `SGLOGIN_ARTIX_MIRROR` disables downloads.
 
-For `desktop` (or `all`), also build the `sglogin-sdbus-cpp`, `libseat`, and
-`seat-contextd` Artix archives from the SGLogin Artix recipes using that
-repository's build-only instructions. Do not install them. Pass their absolute
-archive paths as `SGLOGIN_SDBUS_CPP_PACKAGE`, `SGLOGIN_LIBSEAT_PACKAGE`, and
-`SGLOGIN_SEAT_CONTEXTD_PACKAGE`, respectively:
+`desktop` (or `all`) uses the locked, unmodified Artix `sdbus-cpp` archive.
+Also build the `libseat` and `seat-contextd` Artix archives using the SGLogin
+Artix recipes' build-only instructions. Do not install them; pass their
+absolute paths as `SGLOGIN_LIBSEAT_PACKAGE` and `SGLOGIN_SEAT_CONTEXTD_PACKAGE`.
 
 ```sh
 tests/run-artix-fixtures.sh desktop "$CACHE"
