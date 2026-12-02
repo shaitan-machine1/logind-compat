@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Private sessiond including its non-recursive manager applied to stock PAM."""
+from collections import deque
 import ctypes as c
 import errno
 import os
@@ -9,6 +10,7 @@ import select
 import socket
 import subprocess as sp
 import sys
+import threading
 import time
 
 from fixture_scopes import MOUNT, member_command, require_fixture
@@ -76,7 +78,19 @@ scope_timeout = "200ms"
     syslog = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
     syslog.bind('/dev/log')
     Path('/dev/log').chmod(0o666)
-    syslog.setblocking(False)
+    syslog.settimeout(.1)
+    logged = deque(maxlen=80)
+    logging_done = threading.Event()
+
+    def collect_syslog():
+        while not logging_done.is_set():
+            try:
+                logged.append(syslog.recv(4096).decode(errors='replace'))
+            except TimeoutError:
+                pass
+
+    logger = threading.Thread(target=collect_syslog, daemon=True)
+    logger.start()
 
     def reply(argv, **kwargs):
         proc = sp.Popen(argv, stdout=sp.PIPE, text=True, **kwargs)
@@ -147,7 +161,8 @@ scope_timeout = "200ms"
         finally:
             os.close(slave)
             os.close(master)
-        wait(lambda: sdk.sd_get_sessions(None) == 0, 'stock login scope cleanup')
+        wait(lambda: sdk.sd_get_sessions(None) == 0 and not (WORK / 'runtime/1000').exists(),
+             'stock login scope and manager cleanup')
 
         # All sockets and keys below are private to the disposable test. No
         # host sshd configuration, agent, credentials or network are visible.
@@ -186,7 +201,7 @@ PrintMotd no
                 return False
 
         wait(listening, 'private SSH listener')
-        client = sp.Popen(['ssh', '-F', '/dev/null', '-T', '-o', 'IdentitiesOnly=yes',
+        client = sp.Popen(['ssh', '-F', '/dev/null', '-tt', '-o', 'IdentitiesOnly=yes',
                            '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
                            '-o', f'UserKnownHostsFile={known_hosts}', '-i', str(WORK / 'client'),
                            '-p', str(port), 'tester@127.0.0.1'], stdin=sp.PIPE,
@@ -251,9 +266,7 @@ PrintMotd no
         inspect_frontends()
     finally:
         if sys.exc_info()[0]:
-            while select.select([syslog], [], [], 0)[0]:
-                print(syslog.recv(4096).decode(errors='replace'), flush=True)
-        syslog.close()
+            print(*tuple(logged), sep='\n', file=sys.stderr, flush=True)
         if monitor.value:
             sdk.sd_login_monitor_unref(monitor)
         for child in reversed(children):
@@ -264,6 +277,9 @@ PrintMotd no
             except sp.TimeoutExpired:
                 child.kill()
                 child.wait(timeout=10)
+        logging_done.set()
+        logger.join(timeout=1)
+        syslog.close()
 
 
 if __name__ == '__main__':
