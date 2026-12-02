@@ -129,7 +129,7 @@ int main(int argc, char **argv) {
                 pam_end(pam, result);
         } else if (strcmp(argv[1], "count") == 0) {
                 uint64_t usec;
-                assert(sd_uid_get_login_time(getuid(), &usec) == -ENODATA);
+                assert(sd_uid_get_login_time(getuid(), &usec) == -ENXIO);
                 printf("%d\n", sd_uid_get_seats(getuid(), 0, NULL));
         } else if (strcmp(argv[1], "policy") == 0) {
                 // Operate on one connection across policy reloads. Commands
