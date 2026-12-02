@@ -5,11 +5,11 @@ cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 repo=$PWD
 
 usage() {
-    echo 'usage: run-artix-fixtures.sh fetch|base|private|polkit|networkmanager|upower|desktop|all [absolute archive cache]' >&2
+    echo 'usage: run-artix-fixtures.sh fetch|base|pam|private|polkit|networkmanager|upower|desktop|all [absolute archive cache]' >&2
     exit 2
 }
 mode=${1:-}
-case "$mode" in fetch|base|private|polkit|networkmanager|upower|desktop|all) ;; *) usage ;; esac
+case "$mode" in fetch|base|pam|private|polkit|networkmanager|upower|desktop|all) ;; *) usage ;; esac
 (( $# <= 2 )) || usage
 cache=${2:-${XDG_CACHE_HOME:-$HOME/.cache}/sglogin-artix-fixtures}
 [[ $cache == /* ]] || usage
@@ -79,9 +79,12 @@ native=${SGLOGIN_SEAT_POWERD-}
 require_path() {
     [[ $2 == /* && -e $2 ]] || { echo "Set $1 to an existing absolute path (got '$2')" >&2; exit 2; }
 }
-[[ $mode == base ]] || require_path SGLOGIN_FACTS_FIXTURE "$facts"
+[[ $mode == base || $mode == pam ]] || require_path SGLOGIN_FACTS_FIXTURE "$facts"
 require_path SGLOGIN_LIBELOGIND "$sdk"
-if [[ $mode != polkit && $mode != base ]]; then
+if [[ $mode == pam ]]; then
+    require_path SGLOGIN_SESSIOND_FIXTURE_DIR "${SGLOGIN_SESSIOND_FIXTURE_DIR-}"
+fi
+if [[ $mode != polkit && $mode != base && $mode != pam ]]; then
     require_path SGLOGIN_COMPATD "$compat"
     require_path SGLOGIN_SEAT_POWERD "$native"
 fi
@@ -124,15 +127,15 @@ extract() {
     echo "No pinned archive for $1" >&2
     return 1
 }
-if [[ $mode != private && $mode != base ]]; then extract polkit; fi
-if [[ $mode == base ]] && ! readelf -Wd /usr/bin/dbus-daemon | grep -F 'Shared library: [libelogind.so.0]' >/dev/null; then
+if [[ $mode != private && $mode != base && $mode != pam ]]; then extract polkit; fi
+if [[ $mode == base || $mode == pam ]] && ! readelf -Wd /usr/bin/dbus-daemon | grep -F 'Shared library: [libelogind.so.0]' >/dev/null; then
     echo 'SKIP: use stock Artix D-Bus linked to libelogind for the base-OS policy fixture' >&2
     exit 77
 fi
 mkdir -p "$stage/policy/usr/share/polkit-1/actions" "$stage/policy/usr/share/polkit-1/rules.d" \
     "$stage/policy/etc/polkit-1/rules.d"
 install -m644 crates/logind-compatd/dist/org.freedesktop.login1.policy "$stage/policy/usr/share/polkit-1/actions/"
-if [[ $mode != private && $mode != base ]]; then
+if [[ $mode != private && $mode != base && $mode != pam ]]; then
     cp "$stage/polkit/usr/share/polkit-1/rules.d/50-default.rules" "$stage/policy/usr/share/polkit-1/rules.d/"
     cp "$stage/polkit/etc/polkit-1/rules.d/99-artix.rules" "$stage/policy/etc/polkit-1/rules.d/"
 fi
@@ -147,7 +150,7 @@ common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-sessio
     --ro-bind "$sdk" /compat-lib/libelogind.so.0
     --ro-bind "$repo/tests/fixture_scopes.py" /fixture_scopes.py
     --chdir / --clearenv --setenv PATH /usr/bin --setenv PYTHONDONTWRITEBYTECODE 1)
-[[ $mode == base ]] || common+=(--ro-bind "$facts" /facts)
+[[ $mode == base || $mode == pam ]] || common+=(--ro-bind "$facts" /facts)
 if [[ -n ${SGLOGIN_FIXTURE_DEPS-} ]]; then
     require_path SGLOGIN_FIXTURE_DEPS "$SGLOGIN_FIXTURE_DEPS"
     pyver=$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
@@ -155,12 +158,12 @@ if [[ -n ${SGLOGIN_FIXTURE_DEPS-} ]]; then
         --setenv PYTHONPATH "/fixture-deps/lib/python$pyver/site-packages"
         --setenv GI_TYPELIB_PATH /fixture-deps/lib/girepository-1.0)
 fi
-if [[ $mode != private && $mode != base ]]; then
+if [[ $mode != private && $mode != base && $mode != pam ]]; then
     common+=(--ro-bind "$stage/policy/etc/polkit-1" /etc/polkit-1
         --ro-bind "$stage/polkit/usr/lib/polkit-1/polkitd" /polkitd
         --ro-bind "$stage/polkit/usr/lib" /polkit-lib)
 fi
-[[ $mode == polkit || $mode == base ]] || common+=(--ro-bind "$native" /native --ro-bind "$compat" /compat)
+[[ $mode == polkit || $mode == base || $mode == pam ]] || common+=(--ro-bind "$native" /native --ro-bind "$compat" /compat)
 policy=(--overlay-src "$stage/policy/usr/share" --overlay-src /usr/share --ro-overlay /usr/share
     --ro-bind "$stage/policy/usr/share/polkit-1" /usr/share/polkit-1)
 loader=/compat-lib:/polkit-lib${SGLOGIN_FIXTURE_DEPS:+:/fixture-deps/lib}
@@ -171,15 +174,39 @@ run() {
     "${root[@]}" mkdir -- "$scope"
     "${root[@]}" bwrap "${common[@]}" --perms 0755 --dir /sys/fs --bind "$scope" /sys/fs/cgroup "$@"
 }
-credential_probe() {
+build_probe() {
     local include=${SGLOGIN_LIBELOGIND_INCLUDE:-$(dirname -- "$sdk")/../include/elogind}
     cc -Wall -Wextra -Werror -I"$include" -L"$(dirname -- "$sdk")" \
         "$repo/tests/base-abi.c" -l:libelogind.so.0 -lpam -o "$stage/probe"
+}
+credential_probe() {
+    build_probe
     run --ro-bind "$stage/probe" /probe --ro-bind "$repo/tests/base-abi.py" /base.py \
         --setenv LD_LIBRARY_PATH /compat-lib --setenv LD_BIND_NOW 1 /usr/bin/python /base.py "$1"
 }
 base() {
     credential_probe artix
+}
+pam() {
+    build_probe
+    local fixture_pam=$stage/pam.d line
+    mkdir -- "$fixture_pam"
+    while IFS= read -r line; do
+        line=${line/pam_sessiond_core.so/\/sessiond-fixture\/libpam_sessiond_core.so}
+        line=${line/pam_sessiond_ready.so/\/sessiond-fixture\/libpam_sessiond_ready.so}
+        printf '%s\n' "$line"
+    done < "$SGLOGIN_SESSIOND_FIXTURE_DIR/sessiond-session" > "$fixture_pam/sessiond-session"
+    while IFS= read -r line; do
+        printf '%s\n' "${line/pam_limits.so/pam_limits.so conf=\/run\/sessiond-stage\/limits}"
+    done < "$SGLOGIN_SESSIOND_FIXTURE_DIR/sessiond-user" > "$fixture_pam/sessiond-user"
+    printf '%s\n' 'session include sessiond-session' \
+        'session required pam_limits.so conf=/run/sessiond-stage/limits' \
+        'session optional pam_motd.so motd=/run/sessiond-stage/banner motd_dir=/run/sessiond-stage/empty' \
+        > "$fixture_pam/fixture"
+    run --ro-bind "$SGLOGIN_SESSIOND_FIXTURE_DIR" /sessiond-fixture \
+        --ro-bind "$fixture_pam" /etc/pam.d --ro-bind "$stage/probe" /probe \
+        --ro-bind "$repo/tests/pam-integration.py" /pam.py \
+        --setenv LD_LIBRARY_PATH /compat-lib --setenv LD_BIND_NOW 1 /usr/bin/python /pam.py
 }
 private() {
     credential_probe local

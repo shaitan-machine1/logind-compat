@@ -121,9 +121,14 @@ static void unavailable(pid_t pid, int expected, int has_owner) {
 }
 
 static int conversation(int n, const struct pam_message **m, struct pam_response **r, void *data) {
-        (void)n; (void)m; (void)data;
-        *r = NULL;
-        return PAM_CONV_ERR;
+        (void)data;
+        for (int i = 0; i < n; ++i) {
+                if (m[i]->msg_style != PAM_TEXT_INFO && m[i]->msg_style != PAM_ERROR_MSG)
+                        return PAM_CONV_ERR;
+                fprintf(stderr, "%s\n", m[i]->msg);
+        }
+        *r = calloc(n, sizeof **r);
+        return *r ? PAM_SUCCESS : PAM_BUF_ERR;
 }
 
 int main(int argc, char **argv) {
@@ -172,12 +177,27 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[1], "pam") == 0) {
                 pam_handle_t *pam = NULL;
                 struct pam_conv conv = { conversation, NULL };
-                assert(argc == 4);
+                assert(argc == 4 || argc == 5);
                 assert(pam_start_confdir("fixture", argv[3], &conv, argv[2], &pam) == PAM_SUCCESS);
+                if (argc == 5 && strcmp(argv[4], "greetd") == 0)
+                        assert(pam_putenv(pam, "XDG_SESSION_CLASS=user") == PAM_SUCCESS);
+                if (argc == 5 && strcmp(argv[4], "ssh") == 0)
+                        assert(pam_set_item(pam, PAM_RHOST, "192.0.2.1") == PAM_SUCCESS);
+                if (argc == 5 && strcmp(argv[4], "vt") == 0)
+                        assert(pam_set_item(pam, PAM_TTY, "tty12") == PAM_SUCCESS);
                 int result = pam_open_session(pam, 0);
                 printf("%d\n", result);
-                if (result == PAM_SUCCESS)
+                fflush(stdout);
+                if (result == PAM_SUCCESS) {
+                        if (argc == 5) {
+                                const char *sid = pam_getenv(pam, "XDG_SESSION_ID");
+                                const char *runtime = pam_getenv(pam, "XDG_RUNTIME_DIR");
+                                printf("%s %s\n", sid ?: "none", runtime ?: "none");
+                                fflush(stdout);
+                                assert(getchar() == '\n');
+                        }
                         assert(pam_close_session(pam, 0) == PAM_SUCCESS);
+                }
                 pam_end(pam, result);
         } else if (strcmp(argv[1], "count") == 0) {
                 uint64_t usec;

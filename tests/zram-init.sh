@@ -42,6 +42,7 @@ fi
 flock -u "$held"
 exec {held}<&-
 zramctl --reset /dev/zram0
-[[ $(</sys/block/zram0/disksize) == 0 ]]
+# Some util-linux releases hot-remove a successfully reset device.
+[[ ! -e /sys/block/zram0 || $(</sys/block/zram0/disksize) == 0 ]]
 echo 'SGLOGIN_ZRAM_GUEST_OK: initialization and lock-protected reset with hybrid libelogind'
 echo b > /proc/sysrq-trigger
