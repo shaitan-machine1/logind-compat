@@ -22,15 +22,17 @@ udevadm info --query=property --name=/dev/zram0
 # setup must wait. A nonblocking reset must fail without changing its size.
 exec {held}</dev/zram0
 flock -x "$held"
-( exec {held}<&-; zramctl /dev/zram0 --size 8MiB ) &
+( exec {held}<&-; LD_DEBUG=bindings zramctl /dev/zram0 --size 8MiB 2>/run/zramctl.bindings ) &
 setup=$!
 sleep .25
 kill -0 "$setup"
 [[ $(</sys/block/zram0/disksize) == 0 ]]
-flock -u "$held"
+exec {held}<&-
 wait "$setup"
+grep -E 'libelogind\.so\.0.*sd_device_open' /run/zramctl.bindings
 [[ $(</sys/block/zram0/disksize) == 8388608 ]]
 zramctl /dev/zram0 --bytes --noheadings --output NAME,DISKSIZE
+exec {held}</dev/zram0
 flock -x "$held"
 if ( exec {held}<&-; zramctl --reset /dev/zram0 ); then
     echo 'zram reset succeeded despite the fixture lock' >&2

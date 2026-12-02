@@ -30,7 +30,7 @@ stage() {
         install -Dm755 "$dep" "$root$dep"
     done < <(awk '{ for(i=1; i<=NF; i++) if ($i ~ /^\//) print $i }' "$work/ldd")
 }
-for tool in bash mount insmod flock sleep readlink udevd udevadm zramctl; do
+for tool in bash mount insmod flock grep sleep readlink udevd udevadm zramctl; do
     path=$(command -v "$tool") || { echo "SKIP: missing Artix tool $tool" >&2; exit 77; }
     stage "$path" "/usr/bin/$tool"
 done
