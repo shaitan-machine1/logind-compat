@@ -7,8 +7,9 @@ import select
 import subprocess
 import sys
 import tempfile
+import time
 
-from fixture_scopes import SCOPE, attributes, record
+from fixture_scopes import SSH, SCOPE, attributes, record
 
 SID = b'0123456789abcdef0123456789abcdef'
 
@@ -40,6 +41,8 @@ def main(library, fake_provider):
             sdk.sd_login_monitor_new.argtypes = (c.c_char_p, c.POINTER(c.c_void_p))
             sdk.sd_login_monitor_get_fd.argtypes = (c.c_void_p,)
             sdk.sd_login_monitor_flush.argtypes = (c.c_void_p,)
+            sdk.sd_login_monitor_get_events.argtypes = (c.c_void_p,)
+            sdk.sd_login_monitor_get_timeout.argtypes = (c.c_void_p, c.POINTER(c.c_uint64))
             sdk.sd_login_monitor_unref.argtypes = (c.c_void_p,)
             sdk.sd_login_monitor_unref.restype = c.c_void_p
 
@@ -60,11 +63,27 @@ def main(library, fake_provider):
                 real_libc.free(result)
                 return value
 
+            def signal_fixture(provider, method, *args):
+                bus_name, path = {
+                    'seat': ('org.SGLogin.SeatContextd', '/org/SGLogin/SeatContextd'),
+                    'session': ('org.SGLogin.Sessiond1', '/org/SGLogin/Sessiond1'),
+                }[provider]
+                subprocess.run(['dbus-send', '--bus=' + address, '--print-reply', '--dest=' + bus_name,
+                                path, bus_name + '.Manager.' + method, *args], check=True, stdout=subprocess.DEVNULL)
+
             session = provider('session')
             monitor = c.c_void_p()
+            machine = c.c_void_p()
             try:
                 assert sdk.sd_login_monitor_new(b'session', c.byref(monitor)) == 0
+                assert sdk.sd_login_monitor_new(b'invalid', c.byref(machine)) == -errno.EINVAL
+                assert sdk.sd_login_monitor_new(b'machine', c.byref(machine)) == 0
+                machine_fd = sdk.sd_login_monitor_get_fd(machine)
                 fd = sdk.sd_login_monitor_get_fd(monitor)
+                assert sdk.sd_login_monitor_get_events(monitor) == select.POLLIN
+                timeout = c.c_uint64()
+                assert sdk.sd_login_monitor_get_timeout(monitor, c.byref(timeout)) == 0
+                assert timeout.value == 2**64 - 1
                 assert select.select([fd], [], [], 4)[0]
                 assert sdk.sd_login_monitor_flush(monitor) == 0
                 assert sdk.sd_session_is_active(SID) == 0
@@ -75,6 +94,19 @@ def main(library, fake_provider):
                 assert sdk.sd_uid_get_seats(1000, 0, None) == 1
                 assert sdk.sd_uid_get_seats(1000, 1, None) == 0
                 assert string(sdk.sd_session_get_class, SID) == b'user'
+
+                ssh = record(os.getpid(), sid=SSH)
+                assert sdk.sd_get_sessions(None) == 1
+                attributes(ssh, {'ready': '1'})
+                signal_fixture('session', 'Notify', 'string:SessionNew', 'string:' + SSH)
+                assert select.select([fd], [], [], 4)[0], 'publication signal was missed'
+                assert sdk.sd_get_sessions(None) == 2
+                assert sdk.sd_login_monitor_flush(monitor) == 0
+                ssh.rmdir()
+                signal_fixture('session', 'Notify', 'string:SessionRemoved', 'string:' + SSH)
+                assert select.select([fd], [], [], 4)[0], 'removal signal was missed'
+                assert sdk.sd_get_sessions(None) == 1
+                assert sdk.sd_login_monitor_flush(monitor) == 0
 
                 for mode, active, state in [('effective', 1, b'active'),
                                             ('ineffective', 0, b'online'),
@@ -93,19 +125,19 @@ def main(library, fake_provider):
                         if mode == 'effective':
                             # Wait for the resubscribed owner, then test a VT-like
                             # edge without a provider-owner or inventory change.
-                            import time
                             time.sleep(.2)
                             sdk.sd_login_monitor_flush(monitor)
-                            subprocess.run(['dbus-send', '--bus=' + address, '--print-reply',
-                                            '--dest=org.SGLogin.SeatContextd', '/org/SGLogin/SeatContextd',
-                                            'org.SGLogin.SeatContextd.Manager.Toggle'], check=True, stdout=subprocess.DEVNULL)
+                            signal_fixture('seat', 'Toggle')
                             assert select.select([fd], [], [], 4)[0], 'session category missed activity edge'
                             assert sdk.sd_uid_get_sessions(1000, 0, None) == 1
                             assert sdk.sd_session_is_active(SID) == 0
                             assert sdk.sd_login_monitor_flush(monitor) == 0
                     finally:
                         stop(seat)
+                assert not select.select([machine_fd], [], [], .1)[0], 'machine woke on SGLogin events'
             finally:
+                if machine.value:
+                    assert sdk.sd_login_monitor_unref(machine) is None
                 if monitor.value:
                     assert sdk.sd_login_monitor_unref(monitor) is None
                 stop(session)

@@ -128,6 +128,17 @@ fn main() {
                         )),
                     }
                 }
+                Some("Notify") if interface == SESSION => {
+                    let (member, sid) = call.read2::<String, String>().unwrap();
+                    assert!(matches!(member.as_str(), "SessionNew" | "SessionRemoved"));
+                    conn.send(
+                        Message::new_signal(path, interface, &member)
+                            .unwrap()
+                            .append2(sid, 1000u32),
+                    )
+                    .unwrap();
+                    call.method_return()
+                }
                 Some("Toggle") if interface == CONTEXT => {
                     on.set(!on.get());
                     conn.send(

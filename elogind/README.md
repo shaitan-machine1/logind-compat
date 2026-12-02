@@ -18,9 +18,29 @@ SHA1, MurmurHash2 and `musl_missing.h`. Preserve those notices rather than
 mechanically converting the entire checkout. The stock header family contains
 LGPL notices. The separate NSS build is not part of the Rust combination.
 
-Before publishing a combined binary, re-run the audit on the final built
-inputs (including generated source and Rust dependencies), check the patch
-covers the applicable incorporated copy, and verify that the
-corresponding-source delivery, package metadata, separate NSS and public
-headers, and redistribution alongside stock consumers meet their respective
-terms. The upstream-only audit is not that final release review.
+For the hybrid release configuration, `ninja -C BUILD -t deps` listed 368
+checkout inputs to the two C archives used in the DSO: 354 with notices
+changed by `0004`, 13 with preserved upstream exceptions as described above,
+and the project-owned bridge header. The patch also covers the filesystem
+hash table's gperf input and the linker's version script, which aren't
+compiler dependencies. The generated inputs were `config.h`, `version.h`,
+the filesystem list and hash, and capability and errno tables. Their inputs
+are the checked-in Meson, gperf and generator files and the toolchain's
+Linux/libc definitions; generation scripts are build tools, not linked objects.
+
+The `libsglogin_elogind.a` link adds SGLogin GPLv3 sources (including the
+pinned native dependencies), Cargo.lock's third-party crates, and Rust
+runtime code. In `cargo tree --locked -p elogind-backend --target
+x86_64-unknown-linux-gnu -e normal,build`, third-party crates declare MIT or
+MIT/Apache choices, with a separate Unicode notice for `unicode-ident`.
+Preserve these and the build toolchain's Rust library notices; compiling this
+archive does not relicense its third-party sources. The hybrid dynamically
+links to the distro's libdbus, libudev, libcap and C/runtime libraries, not a
+vendored copy of those DSOs.
+
+Before publishing binaries, repeat the input check on the package builder's
+actual target and toolchain. Supply corresponding source and instructions
+for the exact pinned sources, patches, build recipe and Rust dependencies,
+plus the applicable third-party notices. Distribute the unchanged headers
+and NSS with upstream notices separately from the combined DSO's GPLv3
+notice. A matching ELF export manifest is not a redistribution review.

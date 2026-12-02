@@ -2895,3 +2895,30 @@ index 3b09945..a52e689 100644
 -/* SPDX-License-Identifier: LGPL-2.1-or-later */
 +/* SPDX-License-Identifier: GPL-3.0-only */
  #ifndef foosdvarlinkhfoo
+diff --git a/src/basic/filesystems-gperf.gperf b/src/basic/filesystems-gperf.gperf
+--- a/src/basic/filesystems-gperf.gperf
++++ b/src/basic/filesystems-gperf.gperf
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ %{
+ #include <linux/magic.h>
+ 
+diff --git a/src/libelogind/libelogind.sym b/src/libelogind/libelogind.sym
+--- a/src/libelogind/libelogind.sym
++++ b/src/libelogind/libelogind.sym
+@@ -1,11 +1,10 @@
+ /***
+-  SPDX-License-Identifier: LGPL-2.1-or-later
++  SPDX-License-Identifier: GPL-3.0-only
+ 
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation, version 3 of the License.
+ ***/
+ 
+ LIBSYSTEMD_209 {
+ global:

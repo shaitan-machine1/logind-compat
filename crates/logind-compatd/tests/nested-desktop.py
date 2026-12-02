@@ -87,6 +87,9 @@ def main(weston, niri, config, noctalia, polkit, facts, native, compat):
         logged('niri', niri, '-c', config, env=dict(env, WAYLAND_DISPLAY='parent'))
         ipc = wait(lambda: next(iter(runtime.glob('niri.wayland-*.sock')), None), 'no Niri IPC socket')
         env.update(WAYLAND_DISPLAY=ipc.name.split('.')[1], NIRI_SOCKET=str(ipc))
+        linked = subprocess.check_output([noctalia], env=dict(env, LD_TRACE_LOADED_OBJECTS='1'), text=True)
+        assert 'libsdbus-c++.so.2 => /desktop-libs/libsdbus-c++.so.2' in linked, linked
+        assert 'libelogind.so.0 => /compat-lib/libelogind.so.0' in linked, linked
         shell_env = dict(env, WAYLAND_DEBUG='1')
 
         def command(*words):
