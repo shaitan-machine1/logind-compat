@@ -105,7 +105,12 @@ scope_timeout = "200ms"
             end = time.monotonic() + 10
             output = b''
             while time.monotonic() < end and select.select([descriptor], [], [], max(0, end - time.monotonic()))[0]:
-                chunk = read()
+                try:
+                    chunk = read()
+                except OSError as error:
+                    if error.errno != errno.EIO:
+                        raise
+                    break  # Linux PTY master after last close of the slave.
                 if not chunk:
                     break
                 output += chunk
