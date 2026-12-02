@@ -8,6 +8,7 @@ import pty
 import select
 import socket
 import subprocess as sp
+import sys
 import time
 
 from fixture_scopes import MOUNT, member_command, require_fixture
@@ -54,7 +55,9 @@ master_timeout = "200ms"
 scope_timeout = "200ms"
 ''')
     bus_file = WORK / 'bus.conf'
-    address = f'unix:path={WORK}/bus'
+    bus_path = Path('/run/dbus/system_bus_socket')
+    bus_path.parent.mkdir()
+    address = f'unix:path={bus_path}'
     bus_file.write_text(f'''<busconfig><type>system</type><listen>{address}</listen>
 <auth>EXTERNAL</auth><policy context="default"><allow user="*"/><allow own="*"/>
 <allow send_destination="*"/><allow receive_sender="*"/></policy>
@@ -70,6 +73,10 @@ scope_timeout = "200ms"
     sdk.sd_login_monitor_unref.restype = c.c_void_p
     children = []
     monitor = c.c_void_p()
+    syslog = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    syslog.bind('/dev/log')
+    Path('/dev/log').chmod(0o666)
+    syslog.setblocking(False)
 
     def reply(argv, **kwargs):
         proc = sp.Popen(argv, stdout=sp.PIPE, text=True, **kwargs)
@@ -205,7 +212,7 @@ PrintMotd no
     try:
         bus = reply(['dbus-daemon', '--nofork', '--config-file=' + str(bus_file), '--print-address=1'])
         assert line(bus).startswith(address)
-        (WORK / 'bus').chmod(0o777)
+        bus_path.chmod(0o777)
         control = MOUNT / 'fixture-daemon'
         control.mkdir()
         read_fd, write_fd = os.pipe()
@@ -245,6 +252,10 @@ PrintMotd no
         print('Native PAM publication, stock limits and MOTD, and private manager startup/reuse/drain passed')
         inspect_frontends()
     finally:
+        if sys.exc_info()[0]:
+            while select.select([syslog], [], [], 0)[0]:
+                print(syslog.recv(4096).decode(errors='replace'), flush=True)
+        syslog.close()
         if monitor.value:
             sdk.sd_login_monitor_unref(monitor)
         for child in reversed(children):
