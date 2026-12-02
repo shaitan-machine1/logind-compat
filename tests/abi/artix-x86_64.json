@@ -1,0 +1,6 @@
+{
+  "archive": "libelogind-257.16-1-x86_64.pkg.tar.zst",
+  "url": "https://archive.artixlinux.org/packages/l/libelogind/libelogind-257.16-1-x86_64.pkg.tar.zst",
+  "sha256": "cb55d18fa0869e111715917a5958f9764b5a5cbecdb1711af317815c02ec0912",
+  "recipe": "https://gitea.artixlinux.org/packages/elogind/src/commit/6729a73af59223c900271fc26a08db0fc96cbb90/PKGBUILD"
+}

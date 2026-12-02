@@ -1,9 +1,9 @@
 //! Stable eventfd backed by a bounded observer (never a session facts cache).
 use dbus::{blocking::Connection, channel::MatchingReceiver, message::MatchRule};
-use login_facts::{SEAT_BUS, SEAT_IFACE, SESSION_BUS, SESSION_IFACE, dbus_call};
+use login_facts::{SEAT_BUS, SEAT_IFACE, SESSION_BUS, SESSION_IFACE, dbus_call, pin};
 use std::{
     cell::Cell,
-    ffi::{CStr, c_char, c_int},
+    ffi::{CStr, c_char, c_int, c_void},
     io,
     os::fd::{AsRawFd, FromRawFd, OwnedFd},
     ptr,
@@ -32,7 +32,9 @@ struct Shared {
 }
 impl Shared {
     fn notify(&self) {
-        let mut generation = self.generation.lock().unwrap();
+        let Ok(mut generation) = self.generation.lock() else {
+            return;
+        };
         *generation = SEQUENCE.fetch_add(1, Ordering::AcqRel) + 1;
         let data = 1u64.to_ne_bytes();
         // SAFETY: live eventfd and exactly 8 initialized bytes.
@@ -71,11 +73,11 @@ impl Shared {
 }
 struct Monitor {
     shared: Arc<Shared>,
-    worker: JoinHandle<()>,
+    worker: Option<JoinHandle<()>>,
     pid: u32,
 }
 impl Monitor {
-    fn new() -> std::result::Result<Self, i32> {
+    fn new(machine: bool) -> std::result::Result<Self, i32> {
         let fd = unsafe { libc::eventfd(0, libc::EFD_NONBLOCK | libc::EFD_CLOEXEC) };
         if fd < 0 {
             return Err(errno());
@@ -85,11 +87,17 @@ impl Monitor {
             generation: Mutex::new(0),
             stop: AtomicBool::new(false),
         });
-        let worker_shared = shared.clone();
-        let worker = thread::Builder::new()
-            .name("elogind-monitor".into())
-            .spawn(move || observe(worker_shared))
-            .map_err(|e| e.raw_os_error().unwrap_or(libc::EAGAIN))?;
+        let worker = if machine {
+            None
+        } else {
+            let worker_shared = shared.clone();
+            Some(
+                thread::Builder::new()
+                    .name("elogind-monitor".into())
+                    .spawn(move || observe(worker_shared))
+                    .map_err(|e| e.raw_os_error().unwrap_or(libc::EAGAIN))?,
+            )
+        };
         Ok(Self {
             shared,
             worker,
@@ -102,24 +110,11 @@ fn errno() -> i32 {
         .raw_os_error()
         .unwrap_or(libc::EIO)
 }
-fn subscribe(conn: &Connection, shared: &Arc<Shared>) -> login_facts::Result<()> {
-    for (sender, interface, member) in [
-        (SEAT_BUS, SEAT_IFACE, "StateChanged"),
-        (SESSION_BUS, SESSION_IFACE, "SessionNew"),
-        (SESSION_BUS, SESSION_IFACE, "SessionRemoved"),
-    ] {
-        let mut rule = MatchRule::new_signal(interface, member);
-        rule.sender = Some(sender.into());
-        dbus_call::<_, ()>(conn, "AddMatch", (rule.match_str(),))?;
-        let shared = shared.clone();
-        conn.start_receive(
-            rule,
-            Box::new(move |_, _| {
-                shared.notify();
-                true
-            }),
-        );
-    }
+fn subscribe(
+    conn: &Connection,
+    shared: &Arc<Shared>,
+    rebound: &Arc<AtomicBool>,
+) -> login_facts::Result<()> {
     let rule = MatchRule::new_signal("org.freedesktop.DBus", "NameOwnerChanged")
         .with_strict_sender("org.freedesktop.DBus");
     let base = rule.match_str();
@@ -127,27 +122,54 @@ fn subscribe(conn: &Connection, shared: &Arc<Shared>) -> login_facts::Result<()>
         dbus_call::<_, ()>(conn, "AddMatch", (format!("{base},arg0='{name}'"),))?;
     }
     // libdbus' Rust matcher has no arg0 filter and dispatches one callback.
-    let shared = shared.clone();
+    let invalidate = shared.clone();
+    let rebound = rebound.clone();
     conn.start_receive(
         rule,
         Box::new(move |msg, _| {
             if matches!(msg.get1::<&str>(), Some(SESSION_BUS | SEAT_BUS)) {
-                shared.notify();
+                rebound.store(true, Ordering::Release);
+                invalidate.notify();
             }
             true
         }),
     );
+    for (sender, interface, members) in [
+        (SEAT_BUS, SEAT_IFACE, &["StateChanged"][..]),
+        (
+            SESSION_BUS,
+            SESSION_IFACE,
+            &["SessionNew", "SessionRemoved"][..],
+        ),
+    ] {
+        let Ok(owner) = pin(conn, sender) else {
+            continue;
+        };
+        for &member in members {
+            let rule = MatchRule::new_signal(interface, member).with_strict_sender(owner.clone());
+            dbus_call::<_, ()>(conn, "AddMatch", (rule.match_str(),))?;
+            let shared = shared.clone();
+            conn.start_receive(
+                rule,
+                Box::new(move |_, _| {
+                    shared.notify();
+                    true
+                }),
+            );
+        }
+    }
     Ok(())
 }
 fn observe(shared: Arc<Shared>) {
     // Report loss/reattachment, without imposing a dependency on a provider
     // when the monitor is created. No fact queries run on this observer.
     while !shared.stop.load(Ordering::Acquire) {
+        let rebound = Arc::new(AtomicBool::new(false));
         if let Ok(conn) = Connection::new_system()
-            && subscribe(&conn, &shared).is_ok()
+            && subscribe(&conn, &shared, &rebound).is_ok()
         {
             shared.notify();
-            while !shared.stop.load(Ordering::Acquire) {
+            while !shared.stop.load(Ordering::Acquire) && !rebound.load(Ordering::Acquire) {
                 if conn.process(Duration::from_millis(100)).is_err() {
                     shared.notify();
                     break;
@@ -161,38 +183,37 @@ fn observe(shared: Arc<Shared>) {
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn sd_login_monitor_new(
+unsafe extern "C" fn sglogin_login_monitor_new(
     category: *const c_char,
-    out: *mut *mut Monitor,
+    out: *mut *mut c_void,
 ) -> c_int {
     if out.is_null() {
         return -libc::EINVAL;
     }
-    if !category.is_null()
-        && !matches!(
-            unsafe { CStr::from_ptr(category) }.to_bytes(),
-            b"session" | b"uid" | b"seat"
-        )
-    {
-        return -libc::EINVAL;
-    }
-    match Monitor::new() {
-        Ok(monitor) => {
-            unsafe { out.write(Box::into_raw(Box::new(monitor))) };
-            0
+    let machine = if category.is_null() {
+        false
+    } else {
+        match unsafe { CStr::from_ptr(category) }.to_bytes() {
+            b"machine" => true,
+            b"session" | b"uid" | b"seat" => false,
+            _ => return -libc::EINVAL,
         }
-        Err(e) => -e,
-    }
+    };
+    crate::code(|| {
+        let monitor = Monitor::new(machine)?;
+        unsafe { out.write(Box::into_raw(Box::new(monitor)).cast()) };
+        Ok(0)
+    })
 }
 #[unsafe(no_mangle)]
-unsafe extern "C" fn sd_login_monitor_get_fd(monitor: *mut Monitor) -> c_int {
+unsafe extern "C" fn sglogin_login_monitor_get_fd(monitor: *mut Monitor) -> c_int {
     match unsafe { monitor.as_ref() } {
         Some(monitor) if monitor.pid == std::process::id() => monitor.shared.event.as_raw_fd(),
         _ => -libc::EINVAL,
     }
 }
 #[unsafe(no_mangle)]
-unsafe extern "C" fn sd_login_monitor_flush(monitor: *mut Monitor) -> c_int {
+unsafe extern "C" fn sglogin_login_monitor_flush(monitor: *mut Monitor) -> c_int {
     match unsafe { monitor.as_ref() } {
         Some(monitor) if monitor.pid == std::process::id() => {
             monitor.shared.flush(QUERY_STARTED.with(Cell::take))
@@ -201,12 +222,14 @@ unsafe extern "C" fn sd_login_monitor_flush(monitor: *mut Monitor) -> c_int {
     }
 }
 #[unsafe(no_mangle)]
-unsafe extern "C" fn sd_login_monitor_unref(monitor: *mut Monitor) -> *mut Monitor {
+unsafe extern "C" fn sglogin_login_monitor_unref(monitor: *mut Monitor) -> *mut Monitor {
     if unsafe { monitor.as_ref() }.is_some_and(|m| m.pid == std::process::id()) {
         let monitor = unsafe { Box::from_raw(monitor) };
         monitor.shared.stop.store(true, Ordering::Release);
         // Do not leave a worker executing from a potentially unloaded library.
-        let _ = monitor.worker.join();
+        if let Some(worker) = monitor.worker {
+            let _ = worker.join();
+        }
     }
     ptr::null_mut()
 }

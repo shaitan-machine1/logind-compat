@@ -52,7 +52,7 @@ impl Caller {
         }
     }
     pub fn other_user_sessions(&self, facts: &Facts) -> Result<bool> {
-        for (sid, uid, _) in facts.sessions().map_err(Error::facts)? {
+        for (sid, uid) in facts.sessions().map_err(Error::facts)? {
             if uid == self.uid {
                 continue;
             }

@@ -1,21 +1,22 @@
 # Scoped login1 compatibility for SGLogin
 
-This is a partial login1 implementation, not a drop-in replacement for all of
-elogind. Keep the SGLogin session/seat daemons and C libseat for device access.
+This provides the Artix libelogind client ABI and a scoped login1 service, not
+a drop-in replacement for the elogind daemon. Keep the SGLogin session/seat
+daemons and C libseat for device access.
 Run exactly one provider of `org.freedesktop.login1` on the system bus.
 
 | Workspace crate | Output |
 | --- | --- |
-| `login-facts` | Internal synchronous reader of sessiond and seat-contextd; never calls login1 |
-| `libelogind` | Partial, symbol-versioned `libelogind.so.0` |
+| `login-facts` | Local session reader and synchronous seat translation; never calls login1 |
+| `elogind-backend` | Private static Rust backend linked into upstream `libelogind.so.0` |
 | `logind-compatd` | System bus login1 façade; polkit checks the original caller and seat-powerd owns actions and inhibitors |
 | `loginctl` | `poweroff`, `reboot`, and `suspend`, optionally `--no-ask-password`; no fallback or override |
 
-The library reports activity only if it verifies an effective context matching
-the recorded seat, master PID and start time. Unlike elogind, its
-`sd_session_is_active` returns **0** if verification fails. Stock polkit can
-otherwise interpret an error as active. The independent seat/state/UID readers
-continue to report errors instead of silently describing absent facts.
+A public seatless session is active. A seated session requires a verified
+effective context for the recorded seat and exact master. `sd_session_is_active`
+returns **0** when it cannot verify activity: stock polkit can treat a negative
+result as active. See the [library contract](docs/libelogind.md) and
+[translation guide](docs/systemd-sglogin-translation.md).
 
 The service can notify a supervisor with `--ready-fd 3`: write one newline and
 close the inherited pipe after acquiring the login1 name. No context IDs or
@@ -32,8 +33,10 @@ case a graphical session itself need not end.
 
 ## Build and validation
 
-Build with Rust, a C linker, and libdbus development files. Use `make` to link
-the exact ELF versions; `cargo build` alone emits the SDK as a static archive.
+Build with Rust, Meson, Ninja, a C toolchain, Git and upstream elogind's build
+dependencies (including libdbus and libudev development files). `make sdk` builds
+the client library and independent upstream NSS module; `make tools` builds
+the daemon and CLI. `cargo build` alone cannot link the final client DSO.
 
 ```sh
 cargo fmt --all -- --check
@@ -48,4 +51,6 @@ runner and the SHA-256-locked Artix cohort. The fixtures cover the monitor and
 recording power backend, stock polkit, NetworkManager and UPower, and Niri /
 Noctalia on nested Wayland. Never run them against live services.
 
-GPL-3.0-only.
+Everything in this repository is licensed under GPL-3.0-only.
+
+This repository incorporates code from elogind v257.16 (commit 1b62c6de143abafee70ab66b0470b4b6cbe3f798) and is distributed under GPL-3.0-only.

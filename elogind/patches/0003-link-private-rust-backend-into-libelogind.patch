@@ -1,0 +1,42 @@
+diff --git a/meson.build b/meson.build
+index bbf30d4..a7fa1dd 100644
+--- a/meson.build
++++ b/meson.build
+@@ -2581,6 +2581,10 @@ subdir('src/shared')
+ # subdir('src/libudev')
+ #endif // 0
+ 
++sglogin_backend = get_option('sglogin-backend-dir')
++cc_sglogin = cc.find_library('sglogin_elogind', dirs : [sglogin_backend], static : true)
++sglogin_dependencies = [cc_sglogin, dependency('dbus-1'), dependency('libudev')]
++
+ #if 0 /// Do a real elogind masking else, diff always goes haywire here
+ # libsystemd = shared_library(
+ #         'systemd',
+@@ -2595,6 +2599,7 @@ libelogind = shared_library(
+         link_args : ['-shared',
+                      # Make sure our library is never deleted from memory, so that our open logging fds don't leak on dlopen/dlclose cycles.
+                      '-z', 'nodelete',
++                     '-Wl,--exclude-libs,libsglogin_elogind.a',
+                      '-Wl,--version-script=' + libelogind_sym_path],
+         link_with : [libbasic_static],
+         link_whole : [libelogind_static],
+@@ -2604,7 +2609,7 @@ libelogind = shared_library(
+ #                         userspace],
+ #else // 0
+         dependencies : [threads,
+-                        userspace],
++                        userspace] + sglogin_dependencies,
+ #endif // 0
+         link_depends : libelogind_sym,
+         install : true,
+diff --git a/meson_options.txt b/meson_options.txt
+index 4afd184..3f642c3 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -644,3 +644,5 @@ option('urlify', type : 'boolean', value : true,
+ # option('default-mountfsd-trusted-directories', type : 'boolean', value: false,
+ #        description : 'controls whether mountfsd should apply a relaxed policy on DDIs in system DDI directories')
+ #endif // 0
++
++option('sglogin-backend-dir', type : 'string', description : 'Absolute directory containing the SGLogin PIC static library')

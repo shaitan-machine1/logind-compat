@@ -1,19 +1,35 @@
 CARGO ?= cargo
 CARGO_TARGET_DIR ?= target
-BUILD_DIR ?= $(CARGO_TARGET_DIR)/release
+SDK_BUILD_ROOT ?= $(CARGO_TARGET_DIR)/elogind
+SDK_STAGE_DIR ?= $(SDK_BUILD_ROOT)/stage
 PREFIX ?= /usr
-LIBDIR ?= $(PREFIX)/lib
 
-.PHONY: all install
-all:
-	$(CARGO) build --release --locked --target-dir "$(CARGO_TARGET_DIR)"
-	$(CC) -shared $(LDFLAGS) -Wl,--no-undefined,-soname,libelogind.so.0,--version-script,crates/libelogind/libelogind.map \
-		-o "$(BUILD_DIR)/libelogind.so.0" -Wl,--whole-archive "$(BUILD_DIR)/libelogind_compat.a" \
-		-Wl,--no-whole-archive -ldbus-1 -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
+export CARGO CARGO_TARGET_DIR SDK_BUILD_ROOT SDK_STAGE_DIR
 
-install: all
-	install -Dm755 "$(BUILD_DIR)/libelogind.so.0" "$(DESTDIR)$(LIBDIR)/libelogind.so.0"
-	install -Dm755 "$(BUILD_DIR)/loginctl" "$(DESTDIR)$(PREFIX)/bin/loginctl"
-	install -Dm755 "$(BUILD_DIR)/logind-compatd" "$(DESTDIR)$(PREFIX)/bin/logind-compatd"
+.PHONY: all sdk sdk-stock tools install install-sdk install-tools check-dest
+all: sdk tools
+
+sdk:
+	bash elogind/build-sdk.sh hybrid
+
+sdk-stock:
+	bash elogind/build-sdk.sh stock
+
+tools:
+	$(CARGO) build --release --locked -p loginctl -p logind-compatd
+
+check-dest:
+	@test -n "$(DESTDIR)" && test "$$(realpath -m -- "$(DESTDIR)")" != / || { echo 'Specify a staging DESTDIR' >&2; exit 1; }
+
+install: install-sdk install-tools
+
+install-sdk: check-dest sdk
+	mkdir -p "$(DESTDIR)"
+	cp -a "$(SDK_STAGE_DIR)/usr" "$(DESTDIR)/"
+	install -Dm644 LICENSE "$(DESTDIR)/usr/share/licenses/sglogin-libelogind/LICENSE"
+
+install-tools: check-dest tools
+	install -Dm755 "$(CARGO_TARGET_DIR)/release/loginctl" "$(DESTDIR)$(PREFIX)/bin/loginctl"
+	install -Dm755 "$(CARGO_TARGET_DIR)/release/logind-compatd" "$(DESTDIR)$(PREFIX)/bin/logind-compatd"
 	install -Dm644 crates/logind-compatd/dist/org.freedesktop.login1.conf "$(DESTDIR)$(PREFIX)/share/dbus-1/system.d/org.freedesktop.login1.conf"
 	install -Dm644 crates/logind-compatd/dist/org.freedesktop.login1.policy "$(DESTDIR)$(PREFIX)/share/polkit-1/actions/org.freedesktop.login1.policy"

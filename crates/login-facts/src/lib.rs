@@ -1,36 +1,45 @@
-//! Read-only native bus contracts. No login1 calls and no facts cache.
+//! Bus-free public session facts; only seat/activity queries open a bus.
 use dbus::{
     arg::{AppendAll, ReadAll},
     blocking::Connection,
 };
+use lib_sessiond::{
+    ErrorCode, ProcessHandle,
+    inventory::{Inventory, SessionRecord},
+};
 use std::{
     cell::OnceCell,
-    collections::HashMap,
-    fs, io,
-    os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd},
+    collections::{BTreeMap, HashMap},
+    io,
+    os::fd::{BorrowedFd, RawFd},
     time::Duration,
 };
 
 pub type Result<T> = std::result::Result<T, i32>;
-pub type Session = (String, u32, String);
+pub type Session = (String, u32);
 type Context = (String, String, u32, u32, u64, bool, bool, bool);
 const TIMEOUT: Duration = Duration::from_millis(750);
 pub const SESSION_BUS: &str = "org.SGLogin.Sessiond1";
 pub const SEAT_BUS: &str = "org.SGLogin.SeatContextd";
-const SESSION_PATH: &str = "/org/SGLogin/Sessiond1";
 const SEAT_PATH: &str = "/org/SGLogin/SeatContextd";
 pub const SESSION_IFACE: &str = "org.SGLogin.Sessiond1.Manager";
 pub const SEAT_IFACE: &str = "org.SGLogin.SeatContextd.Manager";
 
+pub fn session_errno(e: lib_sessiond::Error) -> i32 {
+    match e.code {
+        ErrorCode::InvalidArgument => libc::EINVAL,
+        ErrorCode::SessionNotFound => libc::ENXIO,
+        ErrorCode::NoSession | ErrorCode::MasterNotRecorded => libc::ENODATA,
+        ErrorCode::ProcessNotFound => libc::ESRCH,
+        ErrorCode::ProcessChanged => libc::ESTALE,
+        ErrorCode::NotAuthorized => libc::EACCES,
+        _ => libc::EIO,
+    }
+}
+
 fn bus_errno(e: dbus::Error) -> i32 {
     match e.name().unwrap_or_default() {
-        "org.SGLogin.Sessiond1.Error.SessionNotFound" => libc::ENOENT,
-        "org.SGLogin.Sessiond1.Error.NoSession" | "org.SGLogin.SeatContextd.Error.NotFound" => {
-            libc::ENODATA
-        }
-        "org.SGLogin.Sessiond1.Error.ProcessNotFound" => libc::ESRCH,
-        "org.SGLogin.Sessiond1.Error.ProcessChanged" => libc::ESTALE,
-        "org.SGLogin.Sessiond1.Error.InvalidArgument" => libc::EINVAL,
+        "org.SGLogin.SeatContextd.Error.NotFound" => libc::ENODATA,
         "org.freedesktop.DBus.Error.AccessDenied" => libc::EACCES,
         "org.freedesktop.DBus.Error.NoReply" | "org.freedesktop.DBus.Error.Timeout" => {
             libc::ETIMEDOUT
@@ -48,7 +57,7 @@ pub fn dbus_call<A: AppendAll, R: ReadAll>(conn: &Connection, method: &str, args
         .map_err(bus_errno)
 }
 
-fn pin(conn: &Connection, name: &str) -> Result<String> {
+pub fn pin(conn: &Connection, name: &str) -> Result<String> {
     let (owner,): (String,) = dbus_call(conn, "GetNameOwner", (name,))?;
     let (uid,): (u32,) = dbus_call(conn, "GetConnectionUnixUser", (&owner,))?;
     if uid != 0 || !owner.starts_with(':') {
@@ -57,55 +66,128 @@ fn pin(conn: &Connection, name: &str) -> Result<String> {
     Ok(owner)
 }
 
+#[derive(Clone, Copy, Default)]
+pub struct SeatFacts {
+    pub tty: bool,
+    pub graphical: bool,
+}
+
+#[derive(Default)]
 pub struct Facts {
-    conn: Connection,
-    session: String,
-    seat: OnceCell<String>,
+    pub inventory: Inventory,
+    seat: OnceCell<(Connection, String)>,
 }
 impl Facts {
     pub fn connect() -> Result<Self> {
-        let conn = Connection::new_system().map_err(bus_errno)?;
-        let session = pin(&conn, SESSION_BUS)?;
-        Ok(Self {
-            conn,
-            session,
-            seat: OnceCell::new(),
-        })
+        Ok(Self::default())
     }
-    fn check_owner(&self, name: &str, expected: &str) -> Result<()> {
-        let (current,): (String,) = dbus_call(&self.conn, "GetNameOwner", (name,))?;
-        if current == expected {
-            Ok(())
-        } else {
-            Err(libc::ESTALE)
+
+    fn seat_call<A: AppendAll, R: ReadAll>(&self, method: &str, args: A) -> Result<R> {
+        if self.seat.get().is_none() {
+            let conn = Connection::new_system().map_err(bus_errno)?;
+            let owner = pin(&conn, SEAT_BUS)?;
+            let _ = self.seat.set((conn, owner));
         }
-    }
-    fn session_call<A: AppendAll, R: ReadAll>(&self, method: &str, args: A) -> Result<R> {
-        let result = self
-            .conn
-            .with_proxy(&self.session, SESSION_PATH, TIMEOUT)
-            .method_call(SESSION_IFACE, method, args)
+        let (conn, owner) = self.seat.get().ok_or(libc::EIO)?;
+        let result = conn
+            .with_proxy(owner, SEAT_PATH, TIMEOUT)
+            .method_call(SEAT_IFACE, method, args)
             .map_err(bus_errno);
-        self.check_owner(SESSION_BUS, &self.session)?;
+        let (current,): (String,) = dbus_call(conn, "GetNameOwner", (SEAT_BUS,))?;
+        if current != *owner {
+            return Err(libc::ESTALE);
+        }
         result
     }
-    fn context(&self, seat: &str, pid: u32, start: u64) -> Result<bool> {
-        if self.seat.get().is_none() {
-            let _ = self.seat.set(pin(&self.conn, SEAT_BUS)?);
+
+    pub fn seats(&self) -> Result<BTreeMap<String, SeatFacts>> {
+        let (contexts,): (Vec<(String, bool)>,) = self.seat_call("ListSeats", ())?;
+        let mut seats = BTreeMap::<String, SeatFacts>::new();
+        for (seat, tty) in contexts {
+            if !valid_seat(&seat)
+                || seats
+                    .insert(
+                        seat,
+                        SeatFacts {
+                            tty,
+                            graphical: false,
+                        },
+                    )
+                    .is_some()
+            {
+                return Err(libc::EPROTO);
+            }
         }
-        let owner = self.seat.get().ok_or(libc::EIO)?;
-        let result: Result<(Context,)> = self
-            .conn
-            .with_proxy(owner, SEAT_PATH, TIMEOUT)
-            .method_call(SEAT_IFACE, "GetContextByMasterPid", (seat, pid, start))
-            .map_err(bus_errno);
-        self.check_owner(SEAT_BUS, owner)?;
-        self.check_owner(SESSION_BUS, &self.session)?;
+        for device in seat_udev::enumerate_devices().map_err(|_| libc::EIO)? {
+            if device.master_of_seat || device.kind == seat_udev::DeviceKind::Drm {
+                let facts = seats.entry(device.seat.to_string()).or_default();
+                facts.graphical |=
+                    device.kind == seat_udev::DeviceKind::Drm && device.devnode.is_some();
+            }
+        }
+        Ok(seats)
+    }
+
+    pub fn record(&self, sid: &str) -> Result<SessionRecord> {
+        self.inventory
+            .session(sid)
+            .map_err(session_errno)?
+            .ok_or(libc::ENXIO)
+    }
+    pub fn session(&self, sid: &str) -> Result<Session> {
+        let record = self.record(sid)?;
+        Ok((record.sid, record.uid))
+    }
+    pub fn record_by_process(&self, process: &Process) -> Result<SessionRecord> {
+        self.inventory
+            .session_of(&process.0)
+            .map_err(session_errno)?
+            .ok_or(libc::ENODATA)
+    }
+    pub fn by_process(&self, process: &Process) -> Result<Session> {
+        let record = self.record_by_process(process)?;
+        Ok((record.sid, record.uid))
+    }
+    pub fn owner(&self, process: &Process) -> Result<u32> {
+        self.inventory
+            .managed_owner_of(&process.0)
+            .map_err(session_errno)?
+            .ok_or(libc::ENODATA)
+    }
+    pub fn sessions(&self) -> Result<Vec<Session>> {
+        Ok(self
+            .inventory
+            .sessions()
+            .map_err(session_errno)?
+            .into_iter()
+            .map(|r| (r.sid, r.uid))
+            .collect())
+    }
+    pub fn attrs(&self, sid: &str) -> Result<HashMap<String, String>> {
+        Ok(self.record(sid)?.attributes.into_iter().collect())
+    }
+    pub fn recorded_seat(&self, sid: &str) -> Result<Option<String>> {
+        Ok(seat_of(&self.record(sid)?)?.map(str::to_owned))
+    }
+    pub fn activity(&self, sid: &str) -> Result<bool> {
+        self.activity_of(&self.record(sid)?)
+    }
+    pub fn activity_of(&self, record: &SessionRecord) -> Result<bool> {
+        let Some(seat) = seat_of(record)? else {
+            return Ok(true);
+        };
+        let Some(master) = self.inventory.live_master(record).map_err(session_errno)? else {
+            return Ok(false);
+        };
+        let result: Result<(Context,)> = self.seat_call(
+            "GetContextByMasterPid",
+            (seat, master.pid, master.start_time),
+        );
         match result {
-            Ok(((_, context_seat, _, context_pid, context_start, active, _, effective),))
+            Ok(((_, context_seat, _, pid, start, active, _, effective),))
                 if context_seat == seat
-                    && context_pid == pid
-                    && context_start == start
+                    && pid == master.pid
+                    && start == master.start_time
                     && (!effective || active) =>
             {
                 Ok(effective)
@@ -115,91 +197,33 @@ impl Facts {
             Err(e) => Err(e),
         }
     }
-    pub fn session(&self, sid: &str) -> Result<Session> {
-        let (row,): (Session,) = self.session_call("GetSession", (sid,))?;
-        if row.0 == sid && valid_row(&row) {
-            Ok(row)
-        } else {
-            Err(libc::EPROTO)
-        }
-    }
-    pub fn by_process(&self, process: &Process) -> Result<Session> {
-        let (row,): (Session,) =
-            self.session_call("GetSessionByPid", (process.pid, process.start))?;
-        process.check()?;
-        if valid_row(&row) {
-            Ok(row)
-        } else {
-            Err(libc::EPROTO)
-        }
-    }
-    pub fn owner(&self, process: &Process) -> Result<u32> {
-        let (uid,): (u32,) = self.session_call("GetOwnerUidByPid", (process.pid, process.start))?;
-        process.check()?;
-        if uid == u32::MAX {
-            Err(libc::EPROTO)
-        } else {
-            Ok(uid)
-        }
-    }
-    pub fn sessions(&self) -> Result<Vec<Session>> {
-        let (rows,): (Vec<Session>,) = self.session_call("ListSessions", ())?;
-        if rows.iter().all(valid_row) {
-            Ok(rows)
-        } else {
-            Err(libc::EPROTO)
-        }
-    }
-    pub fn attrs(&self, sid: &str) -> Result<HashMap<String, String>> {
-        self.session_call::<_, (HashMap<String, String>,)>("GetSessionAttrs", (sid,))
-            .map(|x| x.0)
-    }
-    pub fn recorded_seat(&self, sid: &str) -> Result<Option<String>> {
-        seat_from_attrs(self.attrs(sid)?)
-    }
-    pub fn activity(&self, sid: &str) -> Result<bool> {
-        let Some(seat) = self.recorded_seat(sid)? else {
-            return Ok(false);
-        };
-        let (pid, start): (u32, u64) = self.session_call("GetSessionMasterPid", (sid,))?;
-        if pid == 0 || pid > i32::MAX as u32 || start == 0 {
-            return Err(libc::EPROTO);
-        }
-        self.context(&seat, pid, start)
-    }
 }
 
-fn valid_row(row: &Session) -> bool {
-    valid_sid(&row.0) && row.1 != u32::MAX
-}
 pub fn valid_sid(sid: &str) -> bool {
-    sid.len() == 32
-        && sid
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    lib_sessiond::validate_session_id(sid).is_ok()
 }
-fn seat_from_attrs(mut attrs: HashMap<String, String>) -> Result<Option<String>> {
-    match attrs.remove("XDG_SEAT") {
-        Some(seat)
-            if seat.starts_with("seat")
-                && seat.len() <= 255
-                && !seat.chars().any(char::is_control) =>
-        {
-            Ok(Some(seat))
-        }
+pub fn valid_seat(seat: &str) -> bool {
+    seat.starts_with("seat") && seat.len() <= 255 && !seat.chars().any(char::is_control)
+}
+pub fn seat_of(record: &SessionRecord) -> Result<Option<&str>> {
+    match record.attributes.get("XDG_SEAT").map(String::as_str) {
+        Some(seat) if valid_seat(seat) => Ok(Some(seat)),
         Some(_) => Err(libc::EPROTO),
         None => Ok(None),
     }
 }
+
 fn io_errno(e: io::Error) -> i32 {
-    e.raw_os_error().unwrap_or(libc::EIO)
+    e.raw_os_error().unwrap_or_else(|| {
+        if e.kind() == io::ErrorKind::NotFound {
+            libc::ESRCH
+        } else {
+            libc::EIO
+        }
+    })
 }
 
-pub struct Process {
-    fd: OwnedFd,
-    pid: u32,
-    start: u64,
-}
+pub struct Process(ProcessHandle);
 impl Process {
     pub fn open(pid: libc::pid_t) -> Result<Self> {
         if pid < 0 {
@@ -210,88 +234,36 @@ impl Process {
         } else {
             pid as u32
         };
-        // SAFETY: syscall has scalar arguments and returns an owned descriptor.
-        let raw = unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) };
-        if raw < 0 {
-            return Err(io_errno(io::Error::last_os_error()));
-        }
-        Self::identify(unsafe { OwnedFd::from_raw_fd(raw as RawFd) })
+        ProcessHandle::open(pid).map(Self).map_err(io_errno)
     }
     pub fn from_fd(fd: RawFd) -> Result<Self> {
         if fd < 0 {
             return Err(libc::EBADF);
         }
-        // Duplicate untrusted descriptor numbers before borrowing them in Rust.
+        // The integer may be invalid. Validate and duplicate it before making a borrowed fd.
         let copy = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 3) };
         if copy < 0 {
             return Err(io_errno(io::Error::last_os_error()));
         }
-        Self::identify(unsafe { OwnedFd::from_raw_fd(copy) })
+        use std::os::fd::{AsFd, FromRawFd, OwnedFd};
+        let copy = unsafe { OwnedFd::from_raw_fd(copy) };
+        Self::from_pidfd(copy.as_fd())
     }
-    fn identify(fd: OwnedFd) -> Result<Self> {
-        let raw = fd.as_raw_fd();
-        let link = fs::read_link(format!("/proc/self/fd/{raw}")).map_err(io_errno)?;
-        if link.as_os_str() != "anon_inode:[pidfd]" {
-            return Err(libc::EBADF);
-        }
-        let info = fs::read_to_string(format!("/proc/self/fdinfo/{raw}")).map_err(io_errno)?;
-        let pid: i32 = info
-            .lines()
-            .find_map(|l| l.strip_prefix("Pid:\t"))
-            .and_then(|s| s.parse().ok())
-            .ok_or(libc::EPROTO)?;
-        if pid <= 0 {
-            return Err(libc::ESRCH);
-        }
-        let pid = pid as u32;
-        let start = start_time(pid)?;
-        let process = Self { fd, pid, start };
-        process.check()?;
-        Ok(process)
+    fn from_pidfd(fd: BorrowedFd<'_>) -> Result<Self> {
+        ProcessHandle::from_pidfd(fd).map(Self).map_err(io_errno)
     }
-    fn check(&self) -> Result<()> {
-        if start_time(self.pid)? != self.start {
-            return Err(libc::ESTALE);
-        }
-        let mut poll = libc::pollfd {
-            fd: self.fd.as_raw_fd(),
-            events: libc::POLLIN,
-            revents: 0,
-        };
-        // SAFETY: a single live descriptor and a writable pollfd.
-        match unsafe { libc::poll(&mut poll, 1, 0) } {
-            0 => Ok(()),
-            n if n > 0 => Err(libc::ESRCH),
-            _ => Err(io_errno(io::Error::last_os_error())),
-        }
-    }
-}
-fn start_time(pid: u32) -> Result<u64> {
-    let stat = fs::read(format!("/proc/{pid}/stat")).map_err(|e| {
-        if e.kind() == io::ErrorKind::NotFound {
-            libc::ESRCH
-        } else {
-            io_errno(e)
-        }
-    })?;
-    let close = stat.iter().rposition(|&b| b == b')').ok_or(libc::EPROTO)?;
-    std::str::from_utf8(&stat[close + 1..])
-        .map_err(|_| libc::EPROTO)?
-        .split_ascii_whitespace()
-        .nth(19)
-        .and_then(|s| s.parse().ok())
-        .ok_or(libc::EPROTO)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::fd::{AsFd, AsRawFd};
     #[test]
     fn self_pidfd_round_trips_and_non_pidfds_are_rejected() {
-        let p = Process::open(0).unwrap();
-        let other = Process::from_fd(p.fd.as_raw_fd()).unwrap();
-        assert_eq!((p.pid, p.start), (other.pid, other.start));
-        let file = fs::File::open("/dev/null").unwrap();
+        let process = Process::open(0).unwrap();
+        let duplicated = Process::from_fd(process.0.as_fd().as_raw_fd()).unwrap();
+        assert_eq!(process.0.identity(), duplicated.0.identity());
+        let file = std::fs::File::open("/dev/null").unwrap();
         assert!(matches!(
             Process::from_fd(file.as_raw_fd()),
             Err(libc::EBADF)

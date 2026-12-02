@@ -68,7 +68,7 @@ impl Error {
     fn facts(errno: i32) -> Self {
         let text = std::io::Error::from_raw_os_error(errno);
         match errno {
-            libc::ENOENT | libc::ENODATA | libc::ESRCH => Self::new(NO_SESSION, text),
+            libc::ENOENT | libc::ENXIO | libc::ENODATA | libc::ESRCH => Self::new(NO_SESSION, text),
             libc::EACCES => Self::denied(text),
             libc::EINVAL => Self::invalid(text),
             _ => Self::failed(text),
@@ -337,6 +337,7 @@ fn session_call(
                 return Err(Error::invalid("expected a kernel backlight name"));
             }
             if (caller.uid != 0 && caller.uid != row.1)
+                || facts.recorded_seat(id).map_err(Error::facts)?.is_none()
                 || !facts.activity(id).map_err(Error::facts)?
             {
                 return Err(Error::denied("not authorized for this foreground session"));

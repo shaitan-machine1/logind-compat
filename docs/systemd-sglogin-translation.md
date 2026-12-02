@@ -3,8 +3,7 @@
 **A valid `XDG_SEAT` attribute recorded by `sessiond` means the session is
 seated on that seat. It does not mean the session is active.** A known session
 with no recorded `XDG_SEAT` is seatless and counts as active, matching
-systemd-logind and elogind. These are the compatibility rules for this layer;
-the current partial SDK still reports seatless sessions as inactive.
+systemd-logind and elogind.
 
 ## Sources of truth
 
@@ -15,11 +14,10 @@ the current partial SDK still reports seatless sessions as inactive.
   A scope or a locally allocated SID does not make a session public. The
   daemon prepares the per-user runtime directory and ensures the eligible
   user service manager, then publishes the protected session attribute
-  `ready=1` after validating the scope and its exact live master. Public
-  lookups also require that master to still be live. There are no separate
-  public `opening` or `closing` states: a session being opened does not yet
-  exist publicly, and requesting teardown does not by itself make an existing
-  session disappear. It remains visible while it still passes public validation.
+  `ready=1` after validating the scope and its exact live master. Local public
+  lookups do not require the master to remain alive. There are no public
+  `opening` or `closing` states: publication adds the session, and scope removal
+  removes it. Optional metadata is public and immutable after readiness.
 - **Seat membership** comes from the session's recorded `XDG_SEAT`. Use the
   attribute from the trusted session record, not `getenv("XDG_SEAT")` in the
   querying process. A valid recorded seat is sufficient: no context lookup or
@@ -57,10 +55,36 @@ away from a session does not remove its seat membership.
 D-Bus's `at_console` check asks this UID-level question. An SSH session by
 itself does not supply a seat, but a connection from SSH can match if the same
 UID also has a publicly existing seated session. This check needs session
-existence and recorded seat facts from `sessiond`, not context activity. If implemented
-for the system D-Bus broker, use an off-bus read from `sessiond`: the broker
-must not synchronously call itself while evaluating connection policy.
+existence and recorded seat facts from the UID's local `lib-sessiond` subtree,
+not context activity. There is no synchronous IPC in this query.
 
-`lib-sglogin`'s verified native seat/locality getters answer a different
-question: they require a matching live context. Do not import that requirement
-into the compatibility layer's recorded seat membership rule.
+Stock Artix starts D-Bus before the login provider. The service creates
+`/run/systemd/seats/` as a marker before the first seated session is published.
+D-Bus checks the marker and then `sd_uid_get_seats(uid, 0, NULL)` when it builds
+or reloads a connection's policy, not on every message. Connections accepted
+before the marker can retain their original policy until reload. Changes to
+seat membership don't refresh existing connections automatically. Zero seats
+is an established negative, not a read error: a negative errno can reject a
+new connection or leave the previous policy in place on reload.
+
+## Stock Linux-PAM and polkit
+
+The supplied class is optional: greetd assigns it, but stock SSH and VT login
+do not themselves set it. Sessiond does not invent a class or require it for
+readiness. Stock `pam_limits` skips existing sessions without a class beginning
+with `user` for per-user `maxlogins`, and uses raw public inventory for
+`maxsyslogins`. No synthetic manager session is counted. Linux-PAM 1.7.3's
+logind path does not enforce `maxlogins=1`; use a limit of at least two when
+checking rejection. Enumeration or username lookup failures can also leave the
+limit unenforced. This does not justify patching or disabling the module.
+
+Stock polkit checks locality on the subject's session (`sd_session_get_seat`)
+and can determine activity from another session of the same UID. An inactive
+seated subject can thus be local while a separate seatless SSH session makes
+the UID active, even without a recorded class. This is systemd parity, not a
+new authorization rule. Stock Artix rules for ordinary power actions are a
+separate policy path. `sd_session_is_remote` reports recorded PAM host locality,
+not polkit's seat test.
+
+See the [library contract](libelogind.md) for user display, locality, monitor
+and credential snapshot details.

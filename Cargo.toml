@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/libelogind", "crates/login-facts", "crates/logind-compatd", "crates/loginctl"]
+members = ["crates/elogind-backend", "crates/login-facts", "crates/logind-compatd", "crates/loginctl"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,3 +11,5 @@ license = "GPL-3.0-only"
 dbus = "0.9.12"
 libc = "0.2"
 login-facts = { path = "crates/login-facts" }
+lib-sessiond = { git = "https://github.com/shaitan-machine1/sessiond.git", rev = "863701fda8f9f920907db3a5f11727ea879580ed", default-features = false }
+seat-udev = { git = "https://github.com/shaitan-machine1/multiseatd.git", rev = "fa72ba41eb8e0362a1bdefcf5c22771c614afffc" }

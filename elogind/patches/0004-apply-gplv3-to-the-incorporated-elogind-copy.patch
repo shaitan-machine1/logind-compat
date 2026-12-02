@@ -1,0 +1,2897 @@
+diff --git a/src/basic/af-list.c b/src/basic/af-list.c
+index 54e0918..e931c77 100644
+--- a/src/basic/af-list.c
++++ b/src/basic/af-list.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/af-list.h b/src/basic/af-list.h
+index 45f1755..5d290d0 100644
+--- a/src/basic/af-list.h
++++ b/src/basic/af-list.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/alloc-util.c b/src/basic/alloc-util.c
+index d24b966..b626570 100644
+--- a/src/basic/alloc-util.c
++++ b/src/basic/alloc-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/alloc-util.h b/src/basic/alloc-util.h
+index ba71298..4cb3751 100644
+--- a/src/basic/alloc-util.h
++++ b/src/basic/alloc-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/ansi-color.h b/src/basic/ansi-color.h
+index da45138..dda115e 100644
+--- a/src/basic/ansi-color.h
++++ b/src/basic/ansi-color.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/architecture.h b/src/basic/architecture.h
+index 914dcaa..aa17bb1 100644
+--- a/src/basic/architecture.h
++++ b/src/basic/architecture.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/argv-util.c b/src/basic/argv-util.c
+index 31052da..8574133 100644
+--- a/src/basic/argv-util.c
++++ b/src/basic/argv-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/argv-util.h b/src/basic/argv-util.h
+index bebcf1c..b646b2b 100644
+--- a/src/basic/argv-util.h
++++ b/src/basic/argv-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/audit-util.c b/src/basic/audit-util.c
+index 69b6152..2ba085e 100644
+--- a/src/basic/audit-util.c
++++ b/src/basic/audit-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/audit-util.h b/src/basic/audit-util.h
+index 41f4122..aea9247 100644
+--- a/src/basic/audit-util.h
++++ b/src/basic/audit-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/bitfield.h b/src/basic/bitfield.h
+index 048e08d..e07a9b2 100644
+--- a/src/basic/bitfield.h
++++ b/src/basic/bitfield.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/btrfs.c b/src/basic/btrfs.c
+index bb07374..d039b79 100644
+--- a/src/basic/btrfs.c
++++ b/src/basic/btrfs.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/btrfs.h b/src/basic/btrfs.h
+index 38be9d2..ac1575f 100644
+--- a/src/basic/btrfs.h
++++ b/src/basic/btrfs.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/build-path.c b/src/basic/build-path.c
+index d729064..98373ee 100644
+--- a/src/basic/build-path.c
++++ b/src/basic/build-path.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/build-path.h b/src/basic/build-path.h
+index 9541a12..f145251 100644
+--- a/src/basic/build-path.h
++++ b/src/basic/build-path.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/build.c b/src/basic/build.c
+index 7724b38..03b78e7 100644
+--- a/src/basic/build.c
++++ b/src/basic/build.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/build.h b/src/basic/build.h
+index 626ad50..ce5da02 100644
+--- a/src/basic/build.h
++++ b/src/basic/build.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/bus-label.c b/src/basic/bus-label.c
+index 6371a9d..d0f0792 100644
+--- a/src/basic/bus-label.c
++++ b/src/basic/bus-label.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/bus-label.h b/src/basic/bus-label.h
+index 7630eff..f11a058 100644
+--- a/src/basic/bus-label.h
++++ b/src/basic/bus-label.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/cap-list.c b/src/basic/cap-list.c
+index b4fe75a..58be447 100644
+--- a/src/basic/cap-list.c
++++ b/src/basic/cap-list.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/cap-list.h b/src/basic/cap-list.h
+index 95b03c4..5d6819a 100644
+--- a/src/basic/cap-list.h
++++ b/src/basic/cap-list.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/capability-util.c b/src/basic/capability-util.c
+index 5cb0a11..7e15c76 100644
+--- a/src/basic/capability-util.c
++++ b/src/basic/capability-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/capability-util.h b/src/basic/capability-util.h
+index 47732d8..48e9bcc 100644
+--- a/src/basic/capability-util.h
++++ b/src/basic/capability-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/cgroup-util.c b/src/basic/cgroup-util.c
+index f880ae0..1706ba5 100644
+--- a/src/basic/cgroup-util.c
++++ b/src/basic/cgroup-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/cgroup-util.h b/src/basic/cgroup-util.h
+index e1bf264..43c5781 100644
+--- a/src/basic/cgroup-util.h
++++ b/src/basic/cgroup-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/chase.c b/src/basic/chase.c
+index 635580a..601ea8f 100644
+--- a/src/basic/chase.c
++++ b/src/basic/chase.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/chase.h b/src/basic/chase.h
+index 23dc2da..0712059 100644
+--- a/src/basic/chase.h
++++ b/src/basic/chase.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/chattr-util.c b/src/basic/chattr-util.c
+index 66b9f4c..f9cc43a 100644
+--- a/src/basic/chattr-util.c
++++ b/src/basic/chattr-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/chattr-util.h b/src/basic/chattr-util.h
+index a45360f..381ff26 100644
+--- a/src/basic/chattr-util.h
++++ b/src/basic/chattr-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/conf-files.c b/src/basic/conf-files.c
+index fe2c264..48bef7d 100644
+--- a/src/basic/conf-files.c
++++ b/src/basic/conf-files.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/conf-files.h b/src/basic/conf-files.h
+index 029c07d..5d83168 100644
+--- a/src/basic/conf-files.h
++++ b/src/basic/conf-files.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/constants.h b/src/basic/constants.h
+index b4234ba..c58bb81 100644
+--- a/src/basic/constants.h
++++ b/src/basic/constants.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/devnum-util.c b/src/basic/devnum-util.c
+index 652740c..94b4531 100644
+--- a/src/basic/devnum-util.c
++++ b/src/basic/devnum-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/devnum-util.h b/src/basic/devnum-util.h
+index e109de9..4fcf937 100644
+--- a/src/basic/devnum-util.h
++++ b/src/basic/devnum-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/dirent-util.c b/src/basic/dirent-util.c
+index 61b3131..ee6489d 100644
+--- a/src/basic/dirent-util.c
++++ b/src/basic/dirent-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/dirent-util.h b/src/basic/dirent-util.h
+index b5c99a8..70725c3 100644
+--- a/src/basic/dirent-util.h
++++ b/src/basic/dirent-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/efivars.c b/src/basic/efivars.c
+index 561ddf3..114e217 100644
+--- a/src/basic/efivars.c
++++ b/src/basic/efivars.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/efivars.h b/src/basic/efivars.h
+index e82b67f..0d2fb7e 100644
+--- a/src/basic/efivars.h
++++ b/src/basic/efivars.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/env-file.c b/src/basic/env-file.c
+index edbfd47..d9cdaa6 100644
+--- a/src/basic/env-file.c
++++ b/src/basic/env-file.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/env-file.h b/src/basic/env-file.h
+index 85cb15d..3282cb6 100644
+--- a/src/basic/env-file.h
++++ b/src/basic/env-file.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/env-util.c b/src/basic/env-util.c
+index 58e9c32..8b7ef34 100644
+--- a/src/basic/env-util.c
++++ b/src/basic/env-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/env-util.h b/src/basic/env-util.h
+index 4da8794..3dbc667 100644
+--- a/src/basic/env-util.h
++++ b/src/basic/env-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/errno-list.c b/src/basic/errno-list.c
+index ba0f7c1..baf39e8 100644
+--- a/src/basic/errno-list.c
++++ b/src/basic/errno-list.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/errno-list.h b/src/basic/errno-list.h
+index 81c193d..cc9067b 100644
+--- a/src/basic/errno-list.h
++++ b/src/basic/errno-list.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/errno-util.h b/src/basic/errno-util.h
+index d361692..db3ddea 100644
+--- a/src/basic/errno-util.h
++++ b/src/basic/errno-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/escape.c b/src/basic/escape.c
+index a1cb047..93409a1 100644
+--- a/src/basic/escape.c
++++ b/src/basic/escape.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/escape.h b/src/basic/escape.h
+index 65caf0d..59f75a0 100644
+--- a/src/basic/escape.h
++++ b/src/basic/escape.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/extract-word.c b/src/basic/extract-word.c
+index 9cc8d3f..89938e5 100644
+--- a/src/basic/extract-word.c
++++ b/src/basic/extract-word.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/extract-word.h b/src/basic/extract-word.h
+index 9c81dad..768badf 100644
+--- a/src/basic/extract-word.h
++++ b/src/basic/extract-word.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/fd-util.c b/src/basic/fd-util.c
+index f24e018..abaaf36 100644
+--- a/src/basic/fd-util.c
++++ b/src/basic/fd-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/fd-util.h b/src/basic/fd-util.h
+index d7e3aef..bfb8788 100644
+--- a/src/basic/fd-util.h
++++ b/src/basic/fd-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/fileio.c b/src/basic/fileio.c
+index 926b7d7..094196e 100644
+--- a/src/basic/fileio.c
++++ b/src/basic/fileio.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/fileio.h b/src/basic/fileio.h
+index 4844f1a..f664c59 100644
+--- a/src/basic/fileio.h
++++ b/src/basic/fileio.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/filesystems.c b/src/basic/filesystems.c
+index 79b8bae..3251af3 100644
+--- a/src/basic/filesystems.c
++++ b/src/basic/filesystems.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/filesystems.h b/src/basic/filesystems.h
+index ebee794..6840784 100644
+--- a/src/basic/filesystems.h
++++ b/src/basic/filesystems.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/format-ifname.c b/src/basic/format-ifname.c
+index ce4933c..ae7df5b 100644
+--- a/src/basic/format-ifname.c
++++ b/src/basic/format-ifname.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/format-ifname.h b/src/basic/format-ifname.h
+index 84415b1..158b549 100644
+--- a/src/basic/format-ifname.h
++++ b/src/basic/format-ifname.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/format-util.c b/src/basic/format-util.c
+index 522fed5..2808216 100644
+--- a/src/basic/format-util.c
++++ b/src/basic/format-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/format-util.h b/src/basic/format-util.h
+index 3277d58..f5c7ded 100644
+--- a/src/basic/format-util.h
++++ b/src/basic/format-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/fs-util.c b/src/basic/fs-util.c
+index 8e9b812..3d7997b 100644
+--- a/src/basic/fs-util.c
++++ b/src/basic/fs-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/fs-util.h b/src/basic/fs-util.h
+index f110045..09ff002 100644
+--- a/src/basic/fs-util.h
++++ b/src/basic/fs-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/getopt-defs.h b/src/basic/getopt-defs.h
+index 9abef6f..601c18b 100644
+--- a/src/basic/getopt-defs.h
++++ b/src/basic/getopt-defs.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/glyph-util.c b/src/basic/glyph-util.c
+index 64f6685..16720bd 100644
+--- a/src/basic/glyph-util.c
++++ b/src/basic/glyph-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/glyph-util.h b/src/basic/glyph-util.h
+index ccbcc32..92fe5f4 100644
+--- a/src/basic/glyph-util.h
++++ b/src/basic/glyph-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/gunicode.c b/src/basic/gunicode.c
+index d7496f3..ef0bc55 100644
+--- a/src/basic/gunicode.c
++++ b/src/basic/gunicode.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ /* gunicode.c - Unicode manipulation functions
+diff --git a/src/basic/gunicode.h b/src/basic/gunicode.h
+index 6b71839..195ad2a 100644
+--- a/src/basic/gunicode.h
++++ b/src/basic/gunicode.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ /* gunicode.h - Unicode manipulation functions
+diff --git a/src/basic/hash-funcs.c b/src/basic/hash-funcs.c
+index 251ee4f..8e98105 100644
+--- a/src/basic/hash-funcs.c
++++ b/src/basic/hash-funcs.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/hash-funcs.h b/src/basic/hash-funcs.h
+index 3804e94..f96da9b 100644
+--- a/src/basic/hash-funcs.h
++++ b/src/basic/hash-funcs.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/hashmap.c b/src/basic/hashmap.c
+index 28050d7..56bfb46 100644
+--- a/src/basic/hashmap.c
++++ b/src/basic/hashmap.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/hashmap.h b/src/basic/hashmap.h
+index e6ab020..476f803 100644
+--- a/src/basic/hashmap.h
++++ b/src/basic/hashmap.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/hexdecoct.c b/src/basic/hexdecoct.c
+index 7c777ee..24740c4 100644
+--- a/src/basic/hexdecoct.c
++++ b/src/basic/hexdecoct.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/hexdecoct.h b/src/basic/hexdecoct.h
+index 012ea21..f0a6f42 100644
+--- a/src/basic/hexdecoct.h
++++ b/src/basic/hexdecoct.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/hmac.c b/src/basic/hmac.c
+index a5f66d5..35b48c3 100644
+--- a/src/basic/hmac.c
++++ b/src/basic/hmac.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/hmac.h b/src/basic/hmac.h
+index b6c323b..d3f05e7 100644
+--- a/src/basic/hmac.h
++++ b/src/basic/hmac.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/hostname-util.c b/src/basic/hostname-util.c
+index 300cf1c..04a4ef8 100644
+--- a/src/basic/hostname-util.c
++++ b/src/basic/hostname-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/hostname-util.h b/src/basic/hostname-util.h
+index a64eb0e..ad4c137 100644
+--- a/src/basic/hostname-util.h
++++ b/src/basic/hostname-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/in-addr-util.h b/src/basic/in-addr-util.h
+index 104c5d9..8dfa455 100644
+--- a/src/basic/in-addr-util.h
++++ b/src/basic/in-addr-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/inotify-util.c b/src/basic/inotify-util.c
+index a182b23..aa9f082 100644
+--- a/src/basic/inotify-util.c
++++ b/src/basic/inotify-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/inotify-util.h b/src/basic/inotify-util.h
+index fe05eeb..f5e94ea 100644
+--- a/src/basic/inotify-util.h
++++ b/src/basic/inotify-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/io-util.c b/src/basic/io-util.c
+index 3487c7a..caedbba 100644
+--- a/src/basic/io-util.c
++++ b/src/basic/io-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/io-util.h b/src/basic/io-util.h
+index 731b87b..e469841 100644
+--- a/src/basic/io-util.h
++++ b/src/basic/io-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/iovec-util.c b/src/basic/iovec-util.c
+index b4f8ba0..97b8111 100644
+--- a/src/basic/iovec-util.c
++++ b/src/basic/iovec-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/iovec-util.h b/src/basic/iovec-util.h
+index a9d428b..69006b6 100644
+--- a/src/basic/iovec-util.h
++++ b/src/basic/iovec-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/keyring-util.c b/src/basic/keyring-util.c
+index 19c2cbd..ca30c63 100644
+--- a/src/basic/keyring-util.c
++++ b/src/basic/keyring-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/keyring-util.h b/src/basic/keyring-util.h
+index 2d84f6a..0f7f819 100644
+--- a/src/basic/keyring-util.h
++++ b/src/basic/keyring-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/label.c b/src/basic/label.c
+index 6bae653..749cfc7 100644
+--- a/src/basic/label.c
++++ b/src/basic/label.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/label.h b/src/basic/label.h
+index d001307..d471291 100644
+--- a/src/basic/label.h
++++ b/src/basic/label.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/limits-util.c b/src/basic/limits-util.c
+index 0e85526..d83ab15 100644
+--- a/src/basic/limits-util.c
++++ b/src/basic/limits-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/limits-util.h b/src/basic/limits-util.h
+index 49e12fc..787a5fc 100644
+--- a/src/basic/limits-util.h
++++ b/src/basic/limits-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/list.h b/src/basic/list.h
+index 10e6954..3decb6a 100644
+--- a/src/basic/list.h
++++ b/src/basic/list.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/locale-util.c b/src/basic/locale-util.c
+index 73f6fc8..2e5a091 100644
+--- a/src/basic/locale-util.c
++++ b/src/basic/locale-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/locale-util.h b/src/basic/locale-util.h
+index 86fefaf..9e9794a 100644
+--- a/src/basic/locale-util.h
++++ b/src/basic/locale-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/lock-util.c b/src/basic/lock-util.c
+index 2eacb71..e8edcde 100644
+--- a/src/basic/lock-util.c
++++ b/src/basic/lock-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/lock-util.h b/src/basic/lock-util.h
+index 5d2c1df..7cf8880 100644
+--- a/src/basic/lock-util.h
++++ b/src/basic/lock-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/log.c b/src/basic/log.c
+index 8b1acdd..9ebb656 100644
+--- a/src/basic/log.c
++++ b/src/basic/log.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/log.h b/src/basic/log.h
+index 2993b67..910372a 100644
+--- a/src/basic/log.h
++++ b/src/basic/log.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/login-util.c b/src/basic/login-util.c
+index 044e8b7..7ba9328 100644
+--- a/src/basic/login-util.c
++++ b/src/basic/login-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/login-util.h b/src/basic/login-util.h
+index 4cc852c..9b83da4 100644
+--- a/src/basic/login-util.h
++++ b/src/basic/login-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/macro.h b/src/basic/macro.h
+index 68eb7bb..d263523 100644
+--- a/src/basic/macro.h
++++ b/src/basic/macro.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/mallinfo-util.h b/src/basic/mallinfo-util.h
+index 7fa9dd5..e3c804f 100644
+--- a/src/basic/mallinfo-util.h
++++ b/src/basic/mallinfo-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/math-util.h b/src/basic/math-util.h
+index 24023cd..3f65e7a 100644
+--- a/src/basic/math-util.h
++++ b/src/basic/math-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/memfd-util.c b/src/basic/memfd-util.c
+index bbcb38e..56cfc01 100644
+--- a/src/basic/memfd-util.c
++++ b/src/basic/memfd-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/memfd-util.h b/src/basic/memfd-util.h
+index 37f5213..a78f219 100644
+--- a/src/basic/memfd-util.h
++++ b/src/basic/memfd-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/memory-util.c b/src/basic/memory-util.c
+index ed6024f..841caa4 100644
+--- a/src/basic/memory-util.c
++++ b/src/basic/memory-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/memory-util.h b/src/basic/memory-util.h
+index eab0448..8450372 100644
+--- a/src/basic/memory-util.h
++++ b/src/basic/memory-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/mempool.c b/src/basic/mempool.c
+index 391f29b..86576e5 100644
+--- a/src/basic/mempool.c
++++ b/src/basic/mempool.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/mempool.h b/src/basic/mempool.h
+index ba588af..d7b5fb4 100644
+--- a/src/basic/mempool.h
++++ b/src/basic/mempool.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/memstream-util.c b/src/basic/memstream-util.c
+index 3becc85..4051350 100644
+--- a/src/basic/memstream-util.c
++++ b/src/basic/memstream-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/memstream-util.h b/src/basic/memstream-util.h
+index 1aa5651..ef06e74 100644
+--- a/src/basic/memstream-util.h
++++ b/src/basic/memstream-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_capability.h b/src/basic/missing_capability.h
+index c1c63a6..cb8e2b1 100644
+--- a/src/basic/missing_capability.h
++++ b/src/basic/missing_capability.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_fcntl.h b/src/basic/missing_fcntl.h
+index a618887..bb82d7e 100644
+--- a/src/basic/missing_fcntl.h
++++ b/src/basic/missing_fcntl.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_fs.h b/src/basic/missing_fs.h
+index d97b190..5e9ec21 100644
+--- a/src/basic/missing_fs.h
++++ b/src/basic/missing_fs.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_keyctl.h b/src/basic/missing_keyctl.h
+index 78795fa..d677cf3 100644
+--- a/src/basic/missing_keyctl.h
++++ b/src/basic/missing_keyctl.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_magic.h b/src/basic/missing_magic.h
+index fe54bbc..aff71df 100644
+--- a/src/basic/missing_magic.h
++++ b/src/basic/missing_magic.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_mman.h b/src/basic/missing_mman.h
+index d6a8b4b..0776a6c 100644
+--- a/src/basic/missing_mman.h
++++ b/src/basic/missing_mman.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_mount.h b/src/basic/missing_mount.h
+index d6e16e5..53e44c7 100644
+--- a/src/basic/missing_mount.h
++++ b/src/basic/missing_mount.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_namespace.h b/src/basic/missing_namespace.h
+index 318c014..2102b7c 100644
+--- a/src/basic/missing_namespace.h
++++ b/src/basic/missing_namespace.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_network.h b/src/basic/missing_network.h
+index ded1bc2..43772b8 100644
+--- a/src/basic/missing_network.h
++++ b/src/basic/missing_network.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_prctl.h b/src/basic/missing_prctl.h
+index bdd6676..f18804a 100644
+--- a/src/basic/missing_prctl.h
++++ b/src/basic/missing_prctl.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_random.h b/src/basic/missing_random.h
+index 0f8a5be..6a17d4a 100644
+--- a/src/basic/missing_random.h
++++ b/src/basic/missing_random.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_resource.h b/src/basic/missing_resource.h
+index 1807673..c1195b6 100644
+--- a/src/basic/missing_resource.h
++++ b/src/basic/missing_resource.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_sched.h b/src/basic/missing_sched.h
+index 6e5e2b1..370cd11 100644
+--- a/src/basic/missing_sched.h
++++ b/src/basic/missing_sched.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_socket.h b/src/basic/missing_socket.h
+index 8460ce1..491be5a 100644
+--- a/src/basic/missing_socket.h
++++ b/src/basic/missing_socket.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_stat.h b/src/basic/missing_stat.h
+index eba1a38..30cdae5 100644
+--- a/src/basic/missing_stat.h
++++ b/src/basic/missing_stat.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_syscall.h b/src/basic/missing_syscall.h
+index 9d2f725..b3de167 100644
+--- a/src/basic/missing_syscall.h
++++ b/src/basic/missing_syscall.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_syscall_def.h b/src/basic/missing_syscall_def.h
+index 93e9855..d93e98a 100644
+--- a/src/basic/missing_syscall_def.h
++++ b/src/basic/missing_syscall_def.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later
++/* SPDX-License-Identifier: GPL-3.0-only
+  * This file is generated by src/basic/missing_syscalls.py. Do not edit!
+diff --git a/src/basic/missing_threads.h b/src/basic/missing_threads.h
+index b41fcb1..32b52a2 100644
+--- a/src/basic/missing_threads.h
++++ b/src/basic/missing_threads.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/missing_type.h b/src/basic/missing_type.h
+index ec4cca2..520e285 100644
+--- a/src/basic/missing_type.h
++++ b/src/basic/missing_type.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/mkdir.c b/src/basic/mkdir.c
+index 79a48f1..da8072a 100644
+--- a/src/basic/mkdir.c
++++ b/src/basic/mkdir.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/mkdir.h b/src/basic/mkdir.h
+index c3af6a7..cf6b08e 100644
+--- a/src/basic/mkdir.h
++++ b/src/basic/mkdir.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/mountpoint-util.c b/src/basic/mountpoint-util.c
+index 9e3ef65..f737d5d 100644
+--- a/src/basic/mountpoint-util.c
++++ b/src/basic/mountpoint-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/mountpoint-util.h b/src/basic/mountpoint-util.h
+index 0bbeb12..900f8e0 100644
+--- a/src/basic/mountpoint-util.h
++++ b/src/basic/mountpoint-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/musl_missing.c b/src/basic/musl_missing.c
+index 6e963fa..a7a159e 100644
+--- a/src/basic/musl_missing.c
++++ b/src/basic/musl_missing.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1+ */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ /***
+diff --git a/src/basic/namespace-util.c b/src/basic/namespace-util.c
+index e5dfe8e..f464c2d 100644
+--- a/src/basic/namespace-util.c
++++ b/src/basic/namespace-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/namespace-util.h b/src/basic/namespace-util.h
+index 6e943da..c6ae4c1 100644
+--- a/src/basic/namespace-util.h
++++ b/src/basic/namespace-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/nulstr-util.c b/src/basic/nulstr-util.c
+index 7097a2c..9ad2ee7 100644
+--- a/src/basic/nulstr-util.c
++++ b/src/basic/nulstr-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/nulstr-util.h b/src/basic/nulstr-util.h
+index d6f2f58..f2cfea8 100644
+--- a/src/basic/nulstr-util.h
++++ b/src/basic/nulstr-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/ordered-set.c b/src/basic/ordered-set.c
+index 666054b..5c94414 100644
+--- a/src/basic/ordered-set.c
++++ b/src/basic/ordered-set.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/ordered-set.h b/src/basic/ordered-set.h
+index 8db9962..4dedda6 100644
+--- a/src/basic/ordered-set.h
++++ b/src/basic/ordered-set.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/origin-id.h b/src/basic/origin-id.h
+index c55b0a3..b25b595 100644
+--- a/src/basic/origin-id.h
++++ b/src/basic/origin-id.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/os-util.c b/src/basic/os-util.c
+index b6ccd51..ecbbfe3 100644
+--- a/src/basic/os-util.c
++++ b/src/basic/os-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/os-util.h b/src/basic/os-util.h
+index f680da9..2569a93 100644
+--- a/src/basic/os-util.h
++++ b/src/basic/os-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/parse-printf-format.c b/src/basic/parse-printf-format.c
+index d16cefd..95a3b53 100644
+--- a/src/basic/parse-printf-format.c
++++ b/src/basic/parse-printf-format.c
+@@ -9,5 +9,4 @@
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+@@ -16,5 +15,5 @@
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with systemd; If not, see <http://www.gnu.org/licenses/>.
+diff --git a/src/basic/parse-printf-format.h b/src/basic/parse-printf-format.h
+index 617da8e..cf010c5 100644
+--- a/src/basic/parse-printf-format.h
++++ b/src/basic/parse-printf-format.h
+@@ -9,5 +9,4 @@
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+@@ -16,5 +15,5 @@
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with systemd; If not, see <http://www.gnu.org/licenses/>.
+diff --git a/src/basic/parse-util.c b/src/basic/parse-util.c
+index 10353f8..34e7508 100644
+--- a/src/basic/parse-util.c
++++ b/src/basic/parse-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/parse-util.h b/src/basic/parse-util.h
+index fe8b241..beb25f1 100644
+--- a/src/basic/parse-util.h
++++ b/src/basic/parse-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/path-util.c b/src/basic/path-util.c
+index 08b81e2..f75d66f 100644
+--- a/src/basic/path-util.c
++++ b/src/basic/path-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/path-util.h b/src/basic/path-util.h
+index 630f9d5..36aa7cb 100644
+--- a/src/basic/path-util.h
++++ b/src/basic/path-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/pcapng.h b/src/basic/pcapng.h
+index 7ca0f8e..d6323b7 100644
+--- a/src/basic/pcapng.h
++++ b/src/basic/pcapng.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/percent-util.c b/src/basic/percent-util.c
+index fb8f35a..4ebe244 100644
+--- a/src/basic/percent-util.c
++++ b/src/basic/percent-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/percent-util.h b/src/basic/percent-util.h
+index 82d3cb0..3320a00 100644
+--- a/src/basic/percent-util.h
++++ b/src/basic/percent-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/pidref.c b/src/basic/pidref.c
+index d4316f7..fc4d5eb 100644
+--- a/src/basic/pidref.c
++++ b/src/basic/pidref.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/pidref.h b/src/basic/pidref.h
+index 16c0055..108f529 100644
+--- a/src/basic/pidref.h
++++ b/src/basic/pidref.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/prioq.c b/src/basic/prioq.c
+index 85808ea..33448eb 100644
+--- a/src/basic/prioq.c
++++ b/src/basic/prioq.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/prioq.h b/src/basic/prioq.h
+index d715343..60e23d8 100644
+--- a/src/basic/prioq.h
++++ b/src/basic/prioq.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/proc-cmdline.c b/src/basic/proc-cmdline.c
+index 4eb4aef..bf9fa7e 100644
+--- a/src/basic/proc-cmdline.c
++++ b/src/basic/proc-cmdline.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/proc-cmdline.h b/src/basic/proc-cmdline.h
+index 19a97b3..4f17f71 100644
+--- a/src/basic/proc-cmdline.h
++++ b/src/basic/proc-cmdline.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/process-util.c b/src/basic/process-util.c
+index d17451c..c6dc759 100644
+--- a/src/basic/process-util.c
++++ b/src/basic/process-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/process-util.h b/src/basic/process-util.h
+index 448f8ed..7cbf933 100644
+--- a/src/basic/process-util.h
++++ b/src/basic/process-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/procfs-util.c b/src/basic/procfs-util.c
+index 9be09f7..459303e 100644
+--- a/src/basic/procfs-util.c
++++ b/src/basic/procfs-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/procfs-util.h b/src/basic/procfs-util.h
+index 477a5fa..a175ac1 100644
+--- a/src/basic/procfs-util.h
++++ b/src/basic/procfs-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/psi-util.c b/src/basic/psi-util.c
+index c86bf8e..ea9f491 100644
+--- a/src/basic/psi-util.c
++++ b/src/basic/psi-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/psi-util.h b/src/basic/psi-util.h
+index ed14fbb..5a38975 100644
+--- a/src/basic/psi-util.h
++++ b/src/basic/psi-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/qsort_r_missing.c b/src/basic/qsort_r_missing.c
+index 7ecdc2f..d0af165 100644
+--- a/src/basic/qsort_r_missing.c
++++ b/src/basic/qsort_r_missing.c
+@@ -6,5 +6,4 @@
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+@@ -13,5 +12,5 @@
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <http://www.gnu.org/licenses/>.
+@@ -40,5 +39,4 @@
+    The GNU C Library is free software; you can redistribute it and/or
+-   modify it under the terms of the GNU Lesser General Public
+-   License as published by the Free Software Foundation; either
+-   version 2.1 of the License, or (at your option) any later version.
++   modify it under the terms of the GNU General Public
++   License as published by the Free Software Foundation; version 3 of the License.
+ 
+@@ -47,5 +45,5 @@
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+-   Lesser General Public License for more details.
++   General Public License for more details.
+ 
+-   You should have received a copy of the GNU Lesser General Public
++   You should have received a copy of the GNU General Public
+    License along with the GNU C Library; if not, see
+diff --git a/src/basic/qsort_r_missing.h b/src/basic/qsort_r_missing.h
+index 90c5bef..397cbec 100644
+--- a/src/basic/qsort_r_missing.h
++++ b/src/basic/qsort_r_missing.h
+@@ -10,5 +10,4 @@
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+@@ -17,5 +16,5 @@
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <http://www.gnu.org/licenses/>.
+diff --git a/src/basic/random-util.c b/src/basic/random-util.c
+index 4a01275..199b16f 100644
+--- a/src/basic/random-util.c
++++ b/src/basic/random-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/random-util.h b/src/basic/random-util.h
+index 36ba265..230c384 100644
+--- a/src/basic/random-util.h
++++ b/src/basic/random-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/ratelimit.c b/src/basic/ratelimit.c
+index 78a7a0c..6cffa16 100644
+--- a/src/basic/ratelimit.c
++++ b/src/basic/ratelimit.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/ratelimit.h b/src/basic/ratelimit.h
+index 01089b7..dd1ff02 100644
+--- a/src/basic/ratelimit.h
++++ b/src/basic/ratelimit.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/raw-clone.h b/src/basic/raw-clone.h
+index 91b0069..81f0304 100644
+--- a/src/basic/raw-clone.h
++++ b/src/basic/raw-clone.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/recurse-dir.c b/src/basic/recurse-dir.c
+index f5848e5..fd97df1 100644
+--- a/src/basic/recurse-dir.c
++++ b/src/basic/recurse-dir.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/recurse-dir.h b/src/basic/recurse-dir.h
+index aaeae95..2c6385f 100644
+--- a/src/basic/recurse-dir.h
++++ b/src/basic/recurse-dir.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/rlimit-util.c b/src/basic/rlimit-util.c
+index d90f541..c947374 100644
+--- a/src/basic/rlimit-util.c
++++ b/src/basic/rlimit-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/rlimit-util.h b/src/basic/rlimit-util.h
+index 3b0fe24..2068701 100644
+--- a/src/basic/rlimit-util.h
++++ b/src/basic/rlimit-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/runtime-scope.c b/src/basic/runtime-scope.c
+index c8fc553..c46b39e 100644
+--- a/src/basic/runtime-scope.c
++++ b/src/basic/runtime-scope.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/runtime-scope.h b/src/basic/runtime-scope.h
+index 9299969..0c8d274 100644
+--- a/src/basic/runtime-scope.h
++++ b/src/basic/runtime-scope.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/set.h b/src/basic/set.h
+index 6103ce4..39ca9b3 100644
+--- a/src/basic/set.h
++++ b/src/basic/set.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/sha256.c b/src/basic/sha256.c
+index f011695..71620e9 100644
+--- a/src/basic/sha256.c
++++ b/src/basic/sha256.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/sha256.h b/src/basic/sha256.h
+index 95bac1b..9e5f3e8 100644
+--- a/src/basic/sha256.h
++++ b/src/basic/sha256.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/sigbus.c b/src/basic/sigbus.c
+index 6b11082..0134bff 100644
+--- a/src/basic/sigbus.c
++++ b/src/basic/sigbus.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/sigbus.h b/src/basic/sigbus.h
+index 0a545a6..035b44f 100644
+--- a/src/basic/sigbus.h
++++ b/src/basic/sigbus.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/signal-util.c b/src/basic/signal-util.c
+index dd3dce5..968eebc 100644
+--- a/src/basic/signal-util.c
++++ b/src/basic/signal-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/signal-util.h b/src/basic/signal-util.h
+index 67c927a..8ebba92 100644
+--- a/src/basic/signal-util.h
++++ b/src/basic/signal-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/socket-util.c b/src/basic/socket-util.c
+index 5d3bec0..3260051 100644
+--- a/src/basic/socket-util.c
++++ b/src/basic/socket-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/socket-util.h b/src/basic/socket-util.h
+index 73fe8e0..1997e8f 100644
+--- a/src/basic/socket-util.h
++++ b/src/basic/socket-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/sort-util.c b/src/basic/sort-util.c
+index 99236fa..65b5c07 100644
+--- a/src/basic/sort-util.c
++++ b/src/basic/sort-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/sort-util.h b/src/basic/sort-util.h
+index 8ccc093..88d7070 100644
+--- a/src/basic/sort-util.h
++++ b/src/basic/sort-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/special.h b/src/basic/special.h
+index 6c19f78..9c0940e 100644
+--- a/src/basic/special.h
++++ b/src/basic/special.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/stat-util.c b/src/basic/stat-util.c
+index 998dd5f..5658961 100644
+--- a/src/basic/stat-util.c
++++ b/src/basic/stat-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/stat-util.h b/src/basic/stat-util.h
+index 9c841a8..4feb8d4 100644
+--- a/src/basic/stat-util.h
++++ b/src/basic/stat-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/stdio-util.h b/src/basic/stdio-util.h
+index 7234bd2..e20e278 100644
+--- a/src/basic/stdio-util.h
++++ b/src/basic/stdio-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/string-table.c b/src/basic/string-table.c
+index 3a63767..fe3a82d 100644
+--- a/src/basic/string-table.c
++++ b/src/basic/string-table.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/string-table.h b/src/basic/string-table.h
+index 639443d..f6a4301 100644
+--- a/src/basic/string-table.h
++++ b/src/basic/string-table.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/string-util.c b/src/basic/string-util.c
+index 71bf8f0..ca6bcb7 100644
+--- a/src/basic/string-util.c
++++ b/src/basic/string-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/string-util.h b/src/basic/string-util.h
+index c3bbbef..3be7c3a 100644
+--- a/src/basic/string-util.h
++++ b/src/basic/string-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/strv.c b/src/basic/strv.c
+index efa6752..254f29b 100644
+--- a/src/basic/strv.c
++++ b/src/basic/strv.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/strv.h b/src/basic/strv.h
+index 721012e..6a5dc0f 100644
+--- a/src/basic/strv.h
++++ b/src/basic/strv.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/strxcpyx.c b/src/basic/strxcpyx.c
+index 1dac35b..3ad70c9 100644
+--- a/src/basic/strxcpyx.c
++++ b/src/basic/strxcpyx.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/strxcpyx.h b/src/basic/strxcpyx.h
+index 129561f..7dcc850 100644
+--- a/src/basic/strxcpyx.h
++++ b/src/basic/strxcpyx.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/sync-util.c b/src/basic/sync-util.c
+index 9320136..7cd1166 100644
+--- a/src/basic/sync-util.c
++++ b/src/basic/sync-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/sync-util.h b/src/basic/sync-util.h
+index a98b655..8f5e487 100644
+--- a/src/basic/sync-util.h
++++ b/src/basic/sync-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/syslog-util.c b/src/basic/syslog-util.c
+index 3d0d758..7ba902a 100644
+--- a/src/basic/syslog-util.c
++++ b/src/basic/syslog-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/syslog-util.h b/src/basic/syslog-util.h
+index 6729c1c..8fa356d 100644
+--- a/src/basic/syslog-util.h
++++ b/src/basic/syslog-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/terminal-util.c b/src/basic/terminal-util.c
+index 3b5af54..ad1d331 100644
+--- a/src/basic/terminal-util.c
++++ b/src/basic/terminal-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/terminal-util.h b/src/basic/terminal-util.h
+index 1a8eaef..84e82b4 100644
+--- a/src/basic/terminal-util.h
++++ b/src/basic/terminal-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/time-util.c b/src/basic/time-util.c
+index c716c41..c3333c6 100644
+--- a/src/basic/time-util.c
++++ b/src/basic/time-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/time-util.h b/src/basic/time-util.h
+index d374f79..ad8a6c3 100644
+--- a/src/basic/time-util.h
++++ b/src/basic/time-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/tmpfile-util.c b/src/basic/tmpfile-util.c
+index 52d982a..3096645 100644
+--- a/src/basic/tmpfile-util.c
++++ b/src/basic/tmpfile-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/tmpfile-util.h b/src/basic/tmpfile-util.h
+index d03accb..dd9de67 100644
+--- a/src/basic/tmpfile-util.h
++++ b/src/basic/tmpfile-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/uid-classification.c b/src/basic/uid-classification.c
+index f1905ee..1066214 100644
+--- a/src/basic/uid-classification.c
++++ b/src/basic/uid-classification.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/uid-classification.h b/src/basic/uid-classification.h
+index 99b3872..157362b 100644
+--- a/src/basic/uid-classification.h
++++ b/src/basic/uid-classification.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/uid-range.c b/src/basic/uid-range.c
+index 33b8bf1..a5589a4 100644
+--- a/src/basic/uid-range.c
++++ b/src/basic/uid-range.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/uid-range.h b/src/basic/uid-range.h
+index cce051c..251fdce 100644
+--- a/src/basic/uid-range.h
++++ b/src/basic/uid-range.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/umask-util.h b/src/basic/umask-util.h
+index 00417fa..6660647 100644
+--- a/src/basic/umask-util.h
++++ b/src/basic/umask-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/unaligned.h b/src/basic/unaligned.h
+index 1691096..ede9ea6 100644
+--- a/src/basic/unaligned.h
++++ b/src/basic/unaligned.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/unit-def.c b/src/basic/unit-def.c
+index 73c0035..d4080b5 100644
+--- a/src/basic/unit-def.c
++++ b/src/basic/unit-def.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/unit-def.h b/src/basic/unit-def.h
+index bbf0acf..a07d301 100644
+--- a/src/basic/unit-def.h
++++ b/src/basic/unit-def.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/unit-name.c b/src/basic/unit-name.c
+index 2f09c88..4cbffd4 100644
+--- a/src/basic/unit-name.c
++++ b/src/basic/unit-name.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/unit-name.h b/src/basic/unit-name.h
+index 872b31b..76fac5e 100644
+--- a/src/basic/unit-name.h
++++ b/src/basic/unit-name.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/user-util.c b/src/basic/user-util.c
+index 0c51c73..b487956 100644
+--- a/src/basic/user-util.c
++++ b/src/basic/user-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/user-util.h b/src/basic/user-util.h
+index fde43d6..867e8a2 100644
+--- a/src/basic/user-util.h
++++ b/src/basic/user-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/utf8.c b/src/basic/utf8.c
+index 79ee950..f644f9b 100644
+--- a/src/basic/utf8.c
++++ b/src/basic/utf8.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.0-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/utf8.h b/src/basic/utf8.h
+index acc3e43..d33631a 100644
+--- a/src/basic/utf8.h
++++ b/src/basic/utf8.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/virt.c b/src/basic/virt.c
+index d68826b..e64b14c 100644
+--- a/src/basic/virt.c
++++ b/src/basic/virt.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/virt.h b/src/basic/virt.h
+index e68c184..555f372 100644
+--- a/src/basic/virt.h
++++ b/src/basic/virt.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/basic/xattr-util.c b/src/basic/xattr-util.c
+index eda70d8..ad3bead 100644
+--- a/src/basic/xattr-util.c
++++ b/src/basic/xattr-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/basic/xattr-util.h b/src/basic/xattr-util.h
+index 4ae0c6d..a99b052 100644
+--- a/src/basic/xattr-util.h
++++ b/src/basic/xattr-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/bootspec-fundamental.c b/src/fundamental/bootspec-fundamental.c
+index b2841e3..fb39e5a 100644
+--- a/src/fundamental/bootspec-fundamental.c
++++ b/src/fundamental/bootspec-fundamental.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/fundamental/bootspec-fundamental.h b/src/fundamental/bootspec-fundamental.h
+index 19b489c..16304a0 100644
+--- a/src/fundamental/bootspec-fundamental.h
++++ b/src/fundamental/bootspec-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/efivars-fundamental.h b/src/fundamental/efivars-fundamental.h
+index 31cff09..e2f9be6 100644
+--- a/src/fundamental/efivars-fundamental.h
++++ b/src/fundamental/efivars-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/iovec-util-fundamental.h b/src/fundamental/iovec-util-fundamental.h
+index 68d5bf4..0601b84 100644
+--- a/src/fundamental/iovec-util-fundamental.h
++++ b/src/fundamental/iovec-util-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/logarithm.h b/src/fundamental/logarithm.h
+index 0b03bbd..5488de1 100644
+--- a/src/fundamental/logarithm.h
++++ b/src/fundamental/logarithm.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/macro-fundamental.h b/src/fundamental/macro-fundamental.h
+index 68612ea..c1b53ad 100644
+--- a/src/fundamental/macro-fundamental.h
++++ b/src/fundamental/macro-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/memory-util-fundamental.h b/src/fundamental/memory-util-fundamental.h
+index 6870f54..49cb39d 100644
+--- a/src/fundamental/memory-util-fundamental.h
++++ b/src/fundamental/memory-util-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/sha256-fundamental.c b/src/fundamental/sha256-fundamental.c
+index 0338183..1442766 100644
+--- a/src/fundamental/sha256-fundamental.c
++++ b/src/fundamental/sha256-fundamental.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/fundamental/sha256-fundamental.h b/src/fundamental/sha256-fundamental.h
+index f420ef5..618cdfe 100644
+--- a/src/fundamental/sha256-fundamental.h
++++ b/src/fundamental/sha256-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/string-util-fundamental.c b/src/fundamental/string-util-fundamental.c
+index 2b4c66c..56cf51f 100644
+--- a/src/fundamental/string-util-fundamental.c
++++ b/src/fundamental/string-util-fundamental.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/fundamental/string-util-fundamental.h b/src/fundamental/string-util-fundamental.h
+index 263f290..67ed2c6 100644
+--- a/src/fundamental/string-util-fundamental.h
++++ b/src/fundamental/string-util-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/fundamental/unaligned-fundamental.h b/src/fundamental/unaligned-fundamental.h
+index a4c810a..3bfc479 100644
+--- a/src/fundamental/unaligned-fundamental.h
++++ b/src/fundamental/unaligned-fundamental.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-common-errors.c b/src/libelogind/sd-bus/bus-common-errors.c
+index ae0b5b0..794837f 100644
+--- a/src/libelogind/sd-bus/bus-common-errors.c
++++ b/src/libelogind/sd-bus/bus-common-errors.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-common-errors.h b/src/libelogind/sd-bus/bus-common-errors.h
+index 138d8a1..8b0db9c 100644
+--- a/src/libelogind/sd-bus/bus-common-errors.h
++++ b/src/libelogind/sd-bus/bus-common-errors.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-container.c b/src/libelogind/sd-bus/bus-container.c
+index 2eca82b..59c3928 100644
+--- a/src/libelogind/sd-bus/bus-container.c
++++ b/src/libelogind/sd-bus/bus-container.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-container.h b/src/libelogind/sd-bus/bus-container.h
+index cb503a5..eda67dd 100644
+--- a/src/libelogind/sd-bus/bus-container.h
++++ b/src/libelogind/sd-bus/bus-container.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-control.c b/src/libelogind/sd-bus/bus-control.c
+index c420584..d1c3f01 100644
+--- a/src/libelogind/sd-bus/bus-control.c
++++ b/src/libelogind/sd-bus/bus-control.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-control.h b/src/libelogind/sd-bus/bus-control.h
+index 1cd4fb8..254ce30 100644
+--- a/src/libelogind/sd-bus/bus-control.h
++++ b/src/libelogind/sd-bus/bus-control.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-convenience.c b/src/libelogind/sd-bus/bus-convenience.c
+index bc02689..1eae23f 100644
+--- a/src/libelogind/sd-bus/bus-convenience.c
++++ b/src/libelogind/sd-bus/bus-convenience.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-creds.c b/src/libelogind/sd-bus/bus-creds.c
+index b3b656a..18ecce3 100644
+--- a/src/libelogind/sd-bus/bus-creds.c
++++ b/src/libelogind/sd-bus/bus-creds.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-creds.h b/src/libelogind/sd-bus/bus-creds.h
+index 7a29886..3d801e7 100644
+--- a/src/libelogind/sd-bus/bus-creds.h
++++ b/src/libelogind/sd-bus/bus-creds.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-dump.c b/src/libelogind/sd-bus/bus-dump.c
+index a5145d4..aebf196 100644
+--- a/src/libelogind/sd-bus/bus-dump.c
++++ b/src/libelogind/sd-bus/bus-dump.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-dump.h b/src/libelogind/sd-bus/bus-dump.h
+index e7470ba..7e53cfb 100644
+--- a/src/libelogind/sd-bus/bus-dump.h
++++ b/src/libelogind/sd-bus/bus-dump.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-error.c b/src/libelogind/sd-bus/bus-error.c
+index 4895bd3..fb83825 100644
+--- a/src/libelogind/sd-bus/bus-error.c
++++ b/src/libelogind/sd-bus/bus-error.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-error.h b/src/libelogind/sd-bus/bus-error.h
+index c8768c9..85137ff 100644
+--- a/src/libelogind/sd-bus/bus-error.h
++++ b/src/libelogind/sd-bus/bus-error.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-internal.c b/src/libelogind/sd-bus/bus-internal.c
+index 56f9373..a82ce68 100644
+--- a/src/libelogind/sd-bus/bus-internal.c
++++ b/src/libelogind/sd-bus/bus-internal.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-internal.h b/src/libelogind/sd-bus/bus-internal.h
+index ad4712e..a3589c2 100644
+--- a/src/libelogind/sd-bus/bus-internal.h
++++ b/src/libelogind/sd-bus/bus-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-introspect.c b/src/libelogind/sd-bus/bus-introspect.c
+index 84c8774..7971931 100644
+--- a/src/libelogind/sd-bus/bus-introspect.c
++++ b/src/libelogind/sd-bus/bus-introspect.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-introspect.h b/src/libelogind/sd-bus/bus-introspect.h
+index 83bcfb2..973908b 100644
+--- a/src/libelogind/sd-bus/bus-introspect.h
++++ b/src/libelogind/sd-bus/bus-introspect.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-kernel.c b/src/libelogind/sd-bus/bus-kernel.c
+index df2f933..3cd2e11 100644
+--- a/src/libelogind/sd-bus/bus-kernel.c
++++ b/src/libelogind/sd-bus/bus-kernel.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-kernel.h b/src/libelogind/sd-bus/bus-kernel.h
+index be8e0ce..783b317 100644
+--- a/src/libelogind/sd-bus/bus-kernel.h
++++ b/src/libelogind/sd-bus/bus-kernel.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-match.c b/src/libelogind/sd-bus/bus-match.c
+index afc80f4..d7aa7f1 100644
+--- a/src/libelogind/sd-bus/bus-match.c
++++ b/src/libelogind/sd-bus/bus-match.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-match.h b/src/libelogind/sd-bus/bus-match.h
+index 138123c..646b87e 100644
+--- a/src/libelogind/sd-bus/bus-match.h
++++ b/src/libelogind/sd-bus/bus-match.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-message.c b/src/libelogind/sd-bus/bus-message.c
+index e7e253f..edcec04 100644
+--- a/src/libelogind/sd-bus/bus-message.c
++++ b/src/libelogind/sd-bus/bus-message.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-message.h b/src/libelogind/sd-bus/bus-message.h
+index 3dda307..1ef2e80 100644
+--- a/src/libelogind/sd-bus/bus-message.h
++++ b/src/libelogind/sd-bus/bus-message.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-objects.c b/src/libelogind/sd-bus/bus-objects.c
+index e528987..51a293e 100644
+--- a/src/libelogind/sd-bus/bus-objects.c
++++ b/src/libelogind/sd-bus/bus-objects.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-objects.h b/src/libelogind/sd-bus/bus-objects.h
+index 20fccfa..2753411 100644
+--- a/src/libelogind/sd-bus/bus-objects.h
++++ b/src/libelogind/sd-bus/bus-objects.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-protocol.h b/src/libelogind/sd-bus/bus-protocol.h
+index be46b5f..393df7a 100644
+--- a/src/libelogind/sd-bus/bus-protocol.h
++++ b/src/libelogind/sd-bus/bus-protocol.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-signature.c b/src/libelogind/sd-bus/bus-signature.c
+index 78c7436..3dc6fd7 100644
+--- a/src/libelogind/sd-bus/bus-signature.c
++++ b/src/libelogind/sd-bus/bus-signature.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-signature.h b/src/libelogind/sd-bus/bus-signature.h
+index 314fcc2..76776da 100644
+--- a/src/libelogind/sd-bus/bus-signature.h
++++ b/src/libelogind/sd-bus/bus-signature.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-slot.c b/src/libelogind/sd-bus/bus-slot.c
+index 9f28957..0cede0e 100644
+--- a/src/libelogind/sd-bus/bus-slot.c
++++ b/src/libelogind/sd-bus/bus-slot.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-slot.h b/src/libelogind/sd-bus/bus-slot.h
+index 8116195..88c7651 100644
+--- a/src/libelogind/sd-bus/bus-slot.h
++++ b/src/libelogind/sd-bus/bus-slot.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-socket.c b/src/libelogind/sd-bus/bus-socket.c
+index 66719a0..7228f15 100644
+--- a/src/libelogind/sd-bus/bus-socket.c
++++ b/src/libelogind/sd-bus/bus-socket.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-socket.h b/src/libelogind/sd-bus/bus-socket.h
+index 52bc404..8934b8b 100644
+--- a/src/libelogind/sd-bus/bus-socket.h
++++ b/src/libelogind/sd-bus/bus-socket.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-track.c b/src/libelogind/sd-bus/bus-track.c
+index a36a0f7..7e853a3 100644
+--- a/src/libelogind/sd-bus/bus-track.c
++++ b/src/libelogind/sd-bus/bus-track.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-track.h b/src/libelogind/sd-bus/bus-track.h
+index 8dae1f3..ee5d738 100644
+--- a/src/libelogind/sd-bus/bus-track.h
++++ b/src/libelogind/sd-bus/bus-track.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/bus-type.c b/src/libelogind/sd-bus/bus-type.c
+index 6a0f53d..34b83bc 100644
+--- a/src/libelogind/sd-bus/bus-type.c
++++ b/src/libelogind/sd-bus/bus-type.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-bus/bus-type.h b/src/libelogind/sd-bus/bus-type.h
+index 490108a..25224cb 100644
+--- a/src/libelogind/sd-bus/bus-type.h
++++ b/src/libelogind/sd-bus/bus-type.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-bus/sd-bus.c b/src/libelogind/sd-bus/sd-bus.c
+index f9e2e5f..060e52d 100644
+--- a/src/libelogind/sd-bus/sd-bus.c
++++ b/src/libelogind/sd-bus/sd-bus.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-daemon/sd-daemon.c b/src/libelogind/sd-daemon/sd-daemon.c
+index 494601f..95e97ad 100644
+--- a/src/libelogind/sd-daemon/sd-daemon.c
++++ b/src/libelogind/sd-daemon/sd-daemon.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-device/device-enumerator-private.h b/src/libelogind/sd-device/device-enumerator-private.h
+index 78c91a8..14f6e5e 100644
+--- a/src/libelogind/sd-device/device-enumerator-private.h
++++ b/src/libelogind/sd-device/device-enumerator-private.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-device/device-enumerator.c b/src/libelogind/sd-device/device-enumerator.c
+index e927d60..abcc1b3 100644
+--- a/src/libelogind/sd-device/device-enumerator.c
++++ b/src/libelogind/sd-device/device-enumerator.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-device/device-filter.c b/src/libelogind/sd-device/device-filter.c
+index 4101e7d..9add86a 100644
+--- a/src/libelogind/sd-device/device-filter.c
++++ b/src/libelogind/sd-device/device-filter.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-device/device-filter.h b/src/libelogind/sd-device/device-filter.h
+index 0c5f34e..99629bf 100644
+--- a/src/libelogind/sd-device/device-filter.h
++++ b/src/libelogind/sd-device/device-filter.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-device/device-internal.h b/src/libelogind/sd-device/device-internal.h
+index 5ec383a..95e157a 100644
+--- a/src/libelogind/sd-device/device-internal.h
++++ b/src/libelogind/sd-device/device-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-device/device-monitor-private.h b/src/libelogind/sd-device/device-monitor-private.h
+index 79f9d83..5bd9754 100644
+--- a/src/libelogind/sd-device/device-monitor-private.h
++++ b/src/libelogind/sd-device/device-monitor-private.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-device/device-monitor.c b/src/libelogind/sd-device/device-monitor.c
+index d2892c4..d8cc062 100644
+--- a/src/libelogind/sd-device/device-monitor.c
++++ b/src/libelogind/sd-device/device-monitor.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-device/device-private.c b/src/libelogind/sd-device/device-private.c
+index 6298cd8..76fd2a7 100644
+--- a/src/libelogind/sd-device/device-private.c
++++ b/src/libelogind/sd-device/device-private.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-device/device-private.h b/src/libelogind/sd-device/device-private.h
+index 33a2f41..f8b31e4 100644
+--- a/src/libelogind/sd-device/device-private.h
++++ b/src/libelogind/sd-device/device-private.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-device/device-util.c b/src/libelogind/sd-device/device-util.c
+index d7fec52..d7d2654 100644
+--- a/src/libelogind/sd-device/device-util.c
++++ b/src/libelogind/sd-device/device-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-device/device-util.h b/src/libelogind/sd-device/device-util.h
+index b17993d..5f383f0 100644
+--- a/src/libelogind/sd-device/device-util.h
++++ b/src/libelogind/sd-device/device-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-device/sd-device.c b/src/libelogind/sd-device/sd-device.c
+index bc3436f..e32b690 100644
+--- a/src/libelogind/sd-device/sd-device.c
++++ b/src/libelogind/sd-device/sd-device.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-event/event-source.h b/src/libelogind/sd-event/event-source.h
+index d05bcf0..9d2be39 100644
+--- a/src/libelogind/sd-event/event-source.h
++++ b/src/libelogind/sd-event/event-source.h
+@@ -1,3 +1,3 @@
+ #pragma once
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-event/event-util.c b/src/libelogind/sd-event/event-util.c
+index 75a282d..58c40d0 100644
+--- a/src/libelogind/sd-event/event-util.c
++++ b/src/libelogind/sd-event/event-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-event/event-util.h b/src/libelogind/sd-event/event-util.h
+index 211794b..83891af 100644
+--- a/src/libelogind/sd-event/event-util.h
++++ b/src/libelogind/sd-event/event-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-event/sd-event.c b/src/libelogind/sd-event/sd-event.c
+index a590566..fc54af1 100644
+--- a/src/libelogind/sd-event/sd-event.c
++++ b/src/libelogind/sd-event/sd-event.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-hwdb/hwdb-internal.h b/src/libelogind/sd-hwdb/hwdb-internal.h
+index 61c6ff8..81cb423 100644
+--- a/src/libelogind/sd-hwdb/hwdb-internal.h
++++ b/src/libelogind/sd-hwdb/hwdb-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-hwdb/sd-hwdb.c b/src/libelogind/sd-hwdb/sd-hwdb.c
+index 2e0a1d8..57feb8b 100644
+--- a/src/libelogind/sd-hwdb/sd-hwdb.c
++++ b/src/libelogind/sd-hwdb/sd-hwdb.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ /***
+diff --git a/src/libelogind/sd-id128/id128-util.c b/src/libelogind/sd-id128/id128-util.c
+index 52294b9..48250ed 100644
+--- a/src/libelogind/sd-id128/id128-util.c
++++ b/src/libelogind/sd-id128/id128-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-id128/id128-util.h b/src/libelogind/sd-id128/id128-util.h
+index 169f82a..65590fb 100644
+--- a/src/libelogind/sd-id128/id128-util.h
++++ b/src/libelogind/sd-id128/id128-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-id128/sd-id128.c b/src/libelogind/sd-id128/sd-id128.c
+index 6243347..de76a79 100644
+--- a/src/libelogind/sd-id128/sd-id128.c
++++ b/src/libelogind/sd-id128/sd-id128.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-journal/journal-def.h b/src/libelogind/sd-journal/journal-def.h
+index 0257607..4fdeedd 100644
+--- a/src/libelogind/sd-journal/journal-def.h
++++ b/src/libelogind/sd-journal/journal-def.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-journal/journal-file.h b/src/libelogind/sd-journal/journal-file.h
+index 1d6ce46..31b36b4 100644
+--- a/src/libelogind/sd-journal/journal-file.h
++++ b/src/libelogind/sd-journal/journal-file.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-journal/journal-internal.h b/src/libelogind/sd-journal/journal-internal.h
+index fca212f..e5c50f9 100644
+--- a/src/libelogind/sd-journal/journal-internal.h
++++ b/src/libelogind/sd-journal/journal-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-journal/journal-send.c b/src/libelogind/sd-journal/journal-send.c
+index 6bfa221..747a769 100644
+--- a/src/libelogind/sd-journal/journal-send.c
++++ b/src/libelogind/sd-journal/journal-send.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-journal/journal-send.h b/src/libelogind/sd-journal/journal-send.h
+index b290077..77ca80a 100644
+--- a/src/libelogind/sd-journal/journal-send.h
++++ b/src/libelogind/sd-journal/journal-send.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-journal/sd-journal.c b/src/libelogind/sd-journal/sd-journal.c
+index a133858..3d5aea1 100644
+--- a/src/libelogind/sd-journal/sd-journal.c
++++ b/src/libelogind/sd-journal/sd-journal.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-json/json-internal.h b/src/libelogind/sd-json/json-internal.h
+index 5117b39..66c4fa2 100644
+--- a/src/libelogind/sd-json/json-internal.h
++++ b/src/libelogind/sd-json/json-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-json/json-util.c b/src/libelogind/sd-json/json-util.c
+index 67e50e6..80e3d90 100644
+--- a/src/libelogind/sd-json/json-util.c
++++ b/src/libelogind/sd-json/json-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-json/json-util.h b/src/libelogind/sd-json/json-util.h
+index 7bc1607..e853978 100644
+--- a/src/libelogind/sd-json/json-util.h
++++ b/src/libelogind/sd-json/json-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-json/sd-json.c b/src/libelogind/sd-json/sd-json.c
+index 0470f2a..44df382 100644
+--- a/src/libelogind/sd-json/sd-json.c
++++ b/src/libelogind/sd-json/sd-json.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-login/sd-login.c b/src/libelogind/sd-login/sd-login.c
+index 26965c2..31f4b1f 100644
+--- a/src/libelogind/sd-login/sd-login.c
++++ b/src/libelogind/sd-login/sd-login.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-genl.c b/src/libelogind/sd-netlink/netlink-genl.c
+index 79546d6..5f64d09 100644
+--- a/src/libelogind/sd-netlink/netlink-genl.c
++++ b/src/libelogind/sd-netlink/netlink-genl.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-genl.h b/src/libelogind/sd-netlink/netlink-genl.h
+index b06be05..539b7a3 100644
+--- a/src/libelogind/sd-netlink/netlink-genl.h
++++ b/src/libelogind/sd-netlink/netlink-genl.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-netlink/netlink-internal.h b/src/libelogind/sd-netlink/netlink-internal.h
+index 00679f0..553faf3 100644
+--- a/src/libelogind/sd-netlink/netlink-internal.h
++++ b/src/libelogind/sd-netlink/netlink-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-netlink/netlink-message-rtnl.c b/src/libelogind/sd-netlink/netlink-message-rtnl.c
+index 42f27e0..5fbecfd 100644
+--- a/src/libelogind/sd-netlink/netlink-message-rtnl.c
++++ b/src/libelogind/sd-netlink/netlink-message-rtnl.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-message.c b/src/libelogind/sd-netlink/netlink-message.c
+index 1df6d20..2f30e4a 100644
+--- a/src/libelogind/sd-netlink/netlink-message.c
++++ b/src/libelogind/sd-netlink/netlink-message.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-slot.c b/src/libelogind/sd-netlink/netlink-slot.c
+index a43c7bb..c75e346 100644
+--- a/src/libelogind/sd-netlink/netlink-slot.c
++++ b/src/libelogind/sd-netlink/netlink-slot.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-slot.h b/src/libelogind/sd-netlink/netlink-slot.h
+index 103139f..5580ed2 100644
+--- a/src/libelogind/sd-netlink/netlink-slot.h
++++ b/src/libelogind/sd-netlink/netlink-slot.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-netlink/netlink-socket.c b/src/libelogind/sd-netlink/netlink-socket.c
+index 2149bad..949b18c 100644
+--- a/src/libelogind/sd-netlink/netlink-socket.c
++++ b/src/libelogind/sd-netlink/netlink-socket.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-types-genl.c b/src/libelogind/sd-netlink/netlink-types-genl.c
+index 226ac86..ecb31a7 100644
+--- a/src/libelogind/sd-netlink/netlink-types-genl.c
++++ b/src/libelogind/sd-netlink/netlink-types-genl.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-types-internal.h b/src/libelogind/sd-netlink/netlink-types-internal.h
+index 1412514..c5f6c66 100644
+--- a/src/libelogind/sd-netlink/netlink-types-internal.h
++++ b/src/libelogind/sd-netlink/netlink-types-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-netlink/netlink-types-nfnl.c b/src/libelogind/sd-netlink/netlink-types-nfnl.c
+index 8ef4d45..ae73ae5 100644
+--- a/src/libelogind/sd-netlink/netlink-types-nfnl.c
++++ b/src/libelogind/sd-netlink/netlink-types-nfnl.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-types-rtnl.c b/src/libelogind/sd-netlink/netlink-types-rtnl.c
+index a1566bf..12a8243 100644
+--- a/src/libelogind/sd-netlink/netlink-types-rtnl.c
++++ b/src/libelogind/sd-netlink/netlink-types-rtnl.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-types.c b/src/libelogind/sd-netlink/netlink-types.c
+index 973e965..63b787b 100644
+--- a/src/libelogind/sd-netlink/netlink-types.c
++++ b/src/libelogind/sd-netlink/netlink-types.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-types.h b/src/libelogind/sd-netlink/netlink-types.h
+index a10e3d6..6cf4d4b 100644
+--- a/src/libelogind/sd-netlink/netlink-types.h
++++ b/src/libelogind/sd-netlink/netlink-types.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-netlink/netlink-util.c b/src/libelogind/sd-netlink/netlink-util.c
+index a85239c..4217766 100644
+--- a/src/libelogind/sd-netlink/netlink-util.c
++++ b/src/libelogind/sd-netlink/netlink-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-netlink/netlink-util.h b/src/libelogind/sd-netlink/netlink-util.h
+index f6984cd..68d562c 100644
+--- a/src/libelogind/sd-netlink/netlink-util.h
++++ b/src/libelogind/sd-netlink/netlink-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-netlink/sd-netlink.c b/src/libelogind/sd-netlink/sd-netlink.c
+index b5796d4..79b6275 100644
+--- a/src/libelogind/sd-netlink/sd-netlink.c
++++ b/src/libelogind/sd-netlink/sd-netlink.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-path/sd-path.c b/src/libelogind/sd-path/sd-path.c
+index bf3a3de..c30a132 100644
+--- a/src/libelogind/sd-path/sd-path.c
++++ b/src/libelogind/sd-path/sd-path.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-varlink/sd-varlink-idl.c b/src/libelogind/sd-varlink/sd-varlink-idl.c
+index 992615c..696feec 100644
+--- a/src/libelogind/sd-varlink/sd-varlink-idl.c
++++ b/src/libelogind/sd-varlink/sd-varlink-idl.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-varlink/sd-varlink.c b/src/libelogind/sd-varlink/sd-varlink.c
+index 57338a2..b36a7a1 100644
+--- a/src/libelogind/sd-varlink/sd-varlink.c
++++ b/src/libelogind/sd-varlink/sd-varlink.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-varlink/varlink-idl-util.h b/src/libelogind/sd-varlink/varlink-idl-util.h
+index 8c9274e..2359055 100644
+--- a/src/libelogind/sd-varlink/varlink-idl-util.h
++++ b/src/libelogind/sd-varlink/varlink-idl-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-varlink/varlink-internal.h b/src/libelogind/sd-varlink/varlink-internal.h
+index 377f8cf..ecce076 100644
+--- a/src/libelogind/sd-varlink/varlink-internal.h
++++ b/src/libelogind/sd-varlink/varlink-internal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-varlink/varlink-io.systemd.c b/src/libelogind/sd-varlink/varlink-io.systemd.c
+index e251126..24673c9 100644
+--- a/src/libelogind/sd-varlink/varlink-io.systemd.c
++++ b/src/libelogind/sd-varlink/varlink-io.systemd.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-varlink/varlink-io.systemd.h b/src/libelogind/sd-varlink/varlink-io.systemd.h
+index 6525e59..f8da870 100644
+--- a/src/libelogind/sd-varlink/varlink-io.systemd.h
++++ b/src/libelogind/sd-varlink/varlink-io.systemd.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-varlink/varlink-org.varlink.service.c b/src/libelogind/sd-varlink/varlink-org.varlink.service.c
+index d916708..342cfd5 100644
+--- a/src/libelogind/sd-varlink/varlink-org.varlink.service.c
++++ b/src/libelogind/sd-varlink/varlink-org.varlink.service.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-varlink/varlink-org.varlink.service.h b/src/libelogind/sd-varlink/varlink-org.varlink.service.h
+index 26907ee..4ba66c8 100644
+--- a/src/libelogind/sd-varlink/varlink-org.varlink.service.h
++++ b/src/libelogind/sd-varlink/varlink-org.varlink.service.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/libelogind/sd-varlink/varlink-util.c b/src/libelogind/sd-varlink/varlink-util.c
+index a32faff..860d588 100644
+--- a/src/libelogind/sd-varlink/varlink-util.c
++++ b/src/libelogind/sd-varlink/varlink-util.c
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+diff --git a/src/libelogind/sd-varlink/varlink-util.h b/src/libelogind/sd-varlink/varlink-util.h
+index 755fbe6..8f80205 100644
+--- a/src/libelogind/sd-varlink/varlink-util.h
++++ b/src/libelogind/sd-varlink/varlink-util.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+diff --git a/src/systemd/_sd-common.h b/src/systemd/_sd-common.h
+index 45eee1d..2f343b7 100644
+--- a/src/systemd/_sd-common.h
++++ b/src/systemd/_sd-common.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdcommonhfoo
+diff --git a/src/systemd/sd-bus-protocol.h b/src/systemd/sd-bus-protocol.h
+index de65274..363727a 100644
+--- a/src/systemd/sd-bus-protocol.h
++++ b/src/systemd/sd-bus-protocol.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdbusprotocolhfoo
+diff --git a/src/systemd/sd-bus-vtable.h b/src/systemd/sd-bus-vtable.h
+index ffbbaa4..7e05cf1 100644
+--- a/src/systemd/sd-bus-vtable.h
++++ b/src/systemd/sd-bus-vtable.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdbusvtablehfoo
+diff --git a/src/systemd/sd-bus.h b/src/systemd/sd-bus.h
+index a796e78..faa2790 100644
+--- a/src/systemd/sd-bus.h
++++ b/src/systemd/sd-bus.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdbushfoo
+diff --git a/src/systemd/sd-daemon.h b/src/systemd/sd-daemon.h
+index 0af19ed..9692ee6 100644
+--- a/src/systemd/sd-daemon.h
++++ b/src/systemd/sd-daemon.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosddaemonhfoo
+diff --git a/src/systemd/sd-device.h b/src/systemd/sd-device.h
+index e8aa6b8..ef2f23f 100644
+--- a/src/systemd/sd-device.h
++++ b/src/systemd/sd-device.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosddevicehfoo
+diff --git a/src/systemd/sd-event.h b/src/systemd/sd-event.h
+index 04732f3..7f9ea8e 100644
+--- a/src/systemd/sd-event.h
++++ b/src/systemd/sd-event.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdeventhfoo
+diff --git a/src/systemd/sd-hwdb.h b/src/systemd/sd-hwdb.h
+index 48eb385..8a33a5e 100644
+--- a/src/systemd/sd-hwdb.h
++++ b/src/systemd/sd-hwdb.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdhwdbhfoo
+diff --git a/src/systemd/sd-id128.h b/src/systemd/sd-id128.h
+index 496cfb0..99e9519 100644
+--- a/src/systemd/sd-id128.h
++++ b/src/systemd/sd-id128.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdid128hfoo
+diff --git a/src/systemd/sd-journal.h b/src/systemd/sd-journal.h
+index c074036..5a8c090 100644
+--- a/src/systemd/sd-journal.h
++++ b/src/systemd/sd-journal.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdjournalhfoo
+diff --git a/src/systemd/sd-json.h b/src/systemd/sd-json.h
+index 4bca0a0..906af76 100644
+--- a/src/systemd/sd-json.h
++++ b/src/systemd/sd-json.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdjsonhfoo
+diff --git a/src/systemd/sd-login.h b/src/systemd/sd-login.h
+index b6dd8b4..962e016 100644
+--- a/src/systemd/sd-login.h
++++ b/src/systemd/sd-login.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdloginhfoo
+diff --git a/src/systemd/sd-messages.h b/src/systemd/sd-messages.h
+index ad12804..f69260d 100644
+--- a/src/systemd/sd-messages.h
++++ b/src/systemd/sd-messages.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdmessageshfoo
+diff --git a/src/systemd/sd-netlink.h b/src/systemd/sd-netlink.h
+index a8f82bd..a1cfae8 100644
+--- a/src/systemd/sd-netlink.h
++++ b/src/systemd/sd-netlink.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdnetlinkhfoo
+diff --git a/src/systemd/sd-path.h b/src/systemd/sd-path.h
+index 83175e5..71c945e 100644
+--- a/src/systemd/sd-path.h
++++ b/src/systemd/sd-path.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdpathhfoo
+diff --git a/src/systemd/sd-varlink-idl.h b/src/systemd/sd-varlink-idl.h
+index 2ca8709..a593214 100644
+--- a/src/systemd/sd-varlink-idl.h
++++ b/src/systemd/sd-varlink-idl.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdvarlinkidlhfoo
+diff --git a/src/systemd/sd-varlink.h b/src/systemd/sd-varlink.h
+index 3b09945..a52e689 100644
+--- a/src/systemd/sd-varlink.h
++++ b/src/systemd/sd-varlink.h
+@@ -1,2 +1,2 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdvarlinkhfoo
