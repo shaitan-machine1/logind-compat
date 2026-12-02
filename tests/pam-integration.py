@@ -38,10 +38,18 @@ runtime_parent = "{WORK}/runtime"
 state_dir = "{WORK}/state"
 [session]
 close_grace = "100ms"
+[session.shutdown]
+mode = "scope"
+master_timeout = "100ms"
+scope_timeout = "200ms"
 [user_service_manager]
 min_uid = 1000
 launcher = "{NATIVE}/sessiond-user-launcher"
 ready_timeout = "5s"
+[user_service_manager.shutdown]
+mode = "master"
+master_timeout = "200ms"
+scope_timeout = "200ms"
 ''')
     bus_file = WORK / 'bus.conf'
     address = f'unix:path={WORK}/bus'
@@ -53,7 +61,13 @@ ready_timeout = "5s"
     sdk = c.CDLL('/compat-lib/libelogind.so.0')
     libc = c.CDLL(None)
     libc.free.argtypes = (c.c_void_p,)
+    sdk.sd_login_monitor_new.argtypes = (c.c_char_p, c.POINTER(c.c_void_p))
+    sdk.sd_login_monitor_get_fd.argtypes = (c.c_void_p,)
+    sdk.sd_login_monitor_flush.argtypes = (c.c_void_p,)
+    sdk.sd_login_monitor_unref.argtypes = (c.c_void_p,)
+    sdk.sd_login_monitor_unref.restype = c.c_void_p
     children = []
+    monitor = c.c_void_p()
 
     def reply(argv, **kwargs):
         proc = sp.Popen(argv, stdout=sp.PIPE, text=True, **kwargs)
@@ -109,7 +123,13 @@ ready_timeout = "5s"
         finally:
             os.close(read_fd)
         assert sdk.sd_get_sessions(None) == 0
+        assert sdk.sd_login_monitor_new(b'session', c.byref(monitor)) == 0
+        fd = sdk.sd_login_monitor_get_fd(monitor)
+        assert select.select([fd], [], [], 5)[0], 'monitor did not enroll'
+        assert sdk.sd_login_monitor_flush(monitor) == 0
         greetd, graphical, runtime = open_session('greetd')
+        assert select.select([fd], [], [], 5)[0], 'native SessionNew did not invalidate the monitor'
+        assert sdk.sd_login_monitor_flush(monitor) == 0
         manager = runtime / 'manager-instance'
         original = manager.read_text()
         assert sdk.sd_get_sessions(None) == 1, 'manager added a synthetic session'
@@ -126,6 +146,8 @@ ready_timeout = "5s"
         wait(lambda: sdk.sd_get_sessions(None) == 0 and not manager.exists(), 'scope/manager cleanup')
         print('Native PAM publication, stock limits and MOTD, and private manager startup/reuse/drain passed')
     finally:
+        if monitor.value:
+            sdk.sd_login_monitor_unref(monitor)
         for child in reversed(children):
             if child.poll() is None:
                 child.terminate()

@@ -8,7 +8,7 @@ import subprocess as sp
 import sys
 import tempfile
 
-from fixture_scopes import MOUNT, SID, SCOPE, attributes, member_command, move, record, require_fixture
+from fixture_scopes import MOUNT, SID, SCOPE, SSH, attributes, member_command, move, record, require_fixture
 
 PROBE = '/probe'
 SETUID = ['setpriv', '--reuid=1000', '--regid=1000', '--clear-groups']
@@ -71,9 +71,21 @@ def run(mode):
             child.stdin.close()
             assert child.wait(timeout=6) == 0
             SCOPE.rmdir()
+            replacement = None
+            if mode == 'artix':
+                replacement = start([PROBE, 'reuse', str(child.pid)], stdin=sp.PIPE,
+                                    env=dict(os.environ, SGLOGIN_REUSE_FIXTURE='1'))
+                assert int(line(replacement)) == child.pid
+                other = record(child.pid, sid=SSH, uid=1001, ready='1')
+                move(child.pid, other)
             snap.stdin.write('\n')
             snap.stdin.close()
             assert snap.wait(timeout=6) == 0
+            if replacement:
+                replacement.stdin.write('\n')
+                replacement.stdin.close()
+                assert replacement.wait(timeout=6) == 0
+                other.rmdir()
 
             subject = start([PROBE, 'hold'], stdin=sp.PIPE)
             line(subject)

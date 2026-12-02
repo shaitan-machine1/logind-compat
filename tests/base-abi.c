@@ -3,11 +3,14 @@
 #include <assert.h>
 #include <errno.h>
 #include <inttypes.h>
+#include <linux/sched.h>
 #include <security/pam_appl.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/syscall.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <systemd/sd-bus.h>
 #include <systemd/sd-login.h>
@@ -142,6 +145,31 @@ int main(int argc, char **argv) {
                 fflush(stdout);
                 assert(getchar() == EOF);
                 sd_bus_unref(bus);
+        } else if (strcmp(argv[1], "reuse") == 0) {
+                // The Python runner requires an isolated PID namespace and cgroup.
+                assert(argc == 3 && getenv("SGLOGIN_REUSE_FIXTURE"));
+                pid_t wanted = atoi(argv[2]);
+                assert(wanted > 1);
+                struct clone_args args = {
+                        .set_tid = (uintptr_t) &wanted,
+                        .set_tid_size = 1,
+                        .exit_signal = SIGCHLD,
+                };
+                long p = syscall(SYS_clone3, &args, sizeof args);
+                if (p < 0) {
+                        perror("clone3(set_tid)");
+                        return 77;
+                }
+                if (p == 0) {
+                        for (;;) pause();
+                }
+                assert(p == wanted);
+                printf("%ld\n", p);
+                fflush(stdout);
+                int next = getchar();
+                assert(kill(p, SIGKILL) == 0);
+                assert(waitpid(p, NULL, 0) == p);
+                assert(next == '\n');
         } else if (strcmp(argv[1], "snapshot") == 0) {
                 assert(argc == 5);
                 snapshot(atoi(argv[2]), argv[3], atoi(argv[4]));
