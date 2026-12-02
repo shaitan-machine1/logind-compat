@@ -79,7 +79,7 @@ native=${SGLOGIN_SEAT_POWERD-}
 require_path() {
     [[ $2 == /* && -e $2 ]] || { echo "Set $1 to an existing absolute path (got '$2')" >&2; exit 2; }
 }
-require_path SGLOGIN_FACTS_FIXTURE "$facts"
+[[ $mode == base ]] || require_path SGLOGIN_FACTS_FIXTURE "$facts"
 require_path SGLOGIN_LIBELOGIND "$sdk"
 if [[ $mode != polkit && $mode != base ]]; then
     require_path SGLOGIN_COMPATD "$compat"
@@ -145,8 +145,16 @@ common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-sessio
     --dir /etc --ro-bind "$stage/passwd" /etc/passwd --ro-bind "$stage/group" /etc/group
     --perms 0755 --dir /compat-lib
     --ro-bind "$sdk" /compat-lib/libelogind.so.0
-    --ro-bind "$facts" /facts --ro-bind "$repo/tests/fixture_scopes.py" /fixture_scopes.py
+    --ro-bind "$repo/tests/fixture_scopes.py" /fixture_scopes.py
     --chdir / --clearenv --setenv PATH /usr/bin --setenv PYTHONDONTWRITEBYTECODE 1)
+[[ $mode == base ]] || common+=(--ro-bind "$facts" /facts)
+if [[ -n ${SGLOGIN_FIXTURE_DEPS-} ]]; then
+    require_path SGLOGIN_FIXTURE_DEPS "$SGLOGIN_FIXTURE_DEPS"
+    pyver=$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+    common+=(--ro-bind "$SGLOGIN_FIXTURE_DEPS" /fixture-deps
+        --setenv PYTHONPATH "/fixture-deps/lib/python$pyver/site-packages"
+        --setenv GI_TYPELIB_PATH /fixture-deps/lib/girepository-1.0)
+fi
 if [[ $mode != private && $mode != base ]]; then
     common+=(--ro-bind "$stage/policy/etc/polkit-1" /etc/polkit-1
         --ro-bind "$stage/polkit/usr/lib/polkit-1/polkitd" /polkitd
@@ -155,7 +163,7 @@ fi
 [[ $mode == polkit || $mode == base ]] || common+=(--ro-bind "$native" /native --ro-bind "$compat" /compat)
 policy=(--overlay-src "$stage/policy/usr/share" --overlay-src /usr/share --ro-overlay /usr/share
     --ro-bind "$stage/policy/usr/share/polkit-1" /usr/share/polkit-1)
-loader=/compat-lib:/polkit-lib
+loader=/compat-lib:/polkit-lib${SGLOGIN_FIXTURE_DEPS:+:/fixture-deps/lib}
 fixtures=crates/logind-compatd/tests
 run() {
     fixture_count=$((fixture_count + 1))
@@ -211,7 +219,8 @@ desktop() {
     extract noctalia
     extract sdbus-cpp
     mkdir "$stage/desktop-libs"
-    cp -a "$stage/sdbus-cpp/usr/lib/." "$stage/desktop-libs/"
+    mkdir -p "$stage/desktop-libs/usr/lib"
+    cp -a "$stage/sdbus-cpp/usr/lib/." "$stage/desktop-libs/usr/lib/"
     for archive in "$SGLOGIN_LIBSEAT_PACKAGE" "$SGLOGIN_SEAT_CONTEXTD_PACKAGE"; do
         bsdtar -xf "$archive" -C "$stage/desktop-libs"
     done

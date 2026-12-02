@@ -10,6 +10,7 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 #include <systemd/sd-bus.h>
+#include <systemd/sd-login.h>
 
 #define LOGIN (SD_BUS_CREDS_SESSION | SD_BUS_CREDS_OWNER_UID)
 static const char sid[] = "0123456789abcdef0123456789abcdef";
@@ -126,11 +127,17 @@ int main(int argc, char **argv) {
                 if (result == PAM_SUCCESS)
                         assert(pam_close_session(pam, 0) == PAM_SUCCESS);
                 pam_end(pam, result);
+        } else if (strcmp(argv[1], "count") == 0) {
+                uint64_t usec;
+                assert(sd_uid_get_login_time(getuid(), &usec) == -ENODATA);
+                printf("%d\n", sd_uid_get_seats(getuid(), 0, NULL));
         } else if (strcmp(argv[1], "policy") == 0) {
                 // Operate on one connection across policy reloads. Commands
                 // request the test name and immediately release it on success.
                 sd_bus *bus = NULL;
                 check(sd_bus_open_system(&bus));
+                const char *name;
+                check(sd_bus_get_unique_name(bus, &name));
                 puts("ready");
                 fflush(stdout);
                 for (int c; (c = getchar()) != EOF;) {

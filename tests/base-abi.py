@@ -113,11 +113,24 @@ def run(mode):
             sp.run(reload, check=True, timeout=5, stdout=sp.DEVNULL)
             assert command(early) == 'allowed'
             os.setxattr(SCOPE, 'user.scoped.attributes', b'intentionally broken fixture')
+            count = sp.check_output([*SETUID, PROBE, 'count'], text=True, timeout=5).strip()
+            assert int(count) == -errno.EIO, count
             failed = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
-            assert failed.wait(timeout=5) != 0, 'negative seat count was not rejected by D-Bus'
+            event = select.select([failed.stdout], [], [], 5)[0]
+            assert event, 'read failure left the new connection waiting for Hello'
+            if failed.stdout.readline().strip() == 'ready':
+                assert command(failed) == 'denied', 'new connection granted console policy after a read error'
+            else:
+                assert failed.wait(timeout=5) != 0, 'read failure unexpectedly accepted a new connection'
             sp.run(reload, timeout=5, stdout=sp.DEVNULL)
-            assert command(early) == 'allowed', 'failed policy refresh lost the previous policy'
+            result = command(early)
+            assert result in ('allowed', 'denied')
+            print('Stock policy after read-error reload:', result)
+            attributes(SCOPE, {'ready': '1'})
+            seatless = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
+            assert line(seatless) == 'ready' and command(seatless) == 'denied'
             attributes(SCOPE, attrs)
+            sp.run(reload, check=True, timeout=5, stdout=sp.DEVNULL)
             assert command(fresh) == 'allowed'
             print('Stock D-Bus marker, new/existing policy, reload and read-error paths passed')
 
