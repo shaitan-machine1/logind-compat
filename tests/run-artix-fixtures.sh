@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
+repo=$PWD
+
+usage() {
+    echo 'usage: run-artix-fixtures.sh fetch|private|polkit|networkmanager|upower|desktop|all [absolute archive cache]' >&2
+    exit 2
+}
+mode=${1:-}
+case "$mode" in fetch|private|polkit|networkmanager|upower|desktop|all) ;; *) usage ;; esac
+(( $# <= 2 )) || usage
+cache=${2:-${XDG_CACHE_HOME:-$HOME/.cache}/sglogin-artix-fixtures}
+[[ $cache == /* ]] || usage
+mkdir -p -- "$cache"
+mirror=${SGLOGIN_ARTIX_MIRROR-https://mirror.clarkson.edu/artix-linux/repos}
+
+fetch() {
+    local channel=$1 stem=$2 digest=$3 archive input
+    archive="$cache/$stem-x86_64.pkg.tar.zst"
+    input=$archive
+    if [[ ! -f $archive ]]; then
+        [[ -n $mirror ]] || { echo "Offline cache is missing $archive" >&2; return 1; }
+        input=$(mktemp "$cache/.artix-download.XXXXXXXX")
+        if ! curl -fLSs --retry 2 --max-time 90 \
+                "${mirror%/}/$channel/os/x86_64/${archive##*/}" -o "$input"; then
+            rm -f -- "$input"
+            echo "Supply the pinned archive manually at $archive" >&2
+            return 1
+        fi
+    fi
+    if ! printf '%s  %s\n' "$digest" "$input" | sha256sum --check --status; then
+        [[ $input == "$archive" ]] || rm -f -- "$input"
+        echo "Wrong SHA-256 for ${archive##*/}; only the locked cohort is supported" >&2
+        return 1
+    fi
+    [[ $input == "$archive" ]] || mv -- "$input" "$archive"
+    printf '%s\n' "$archive"
+}
+
+if [[ $mode == fetch ]]; then
+    while read -r channel stem digest; do
+        [[ -z $channel || $channel == '#'* ]] || fetch "$channel" "$stem" "$digest"
+    done < tests/artix-x86_64.lock
+    exit 0
+fi
+if [[ $(uname -m) != x86_64 ]]; then
+    echo 'SKIP: the locked Artix cohort is x86-64' >&2
+    exit 77
+fi
+root=()
+if (( EUID != 0 )); then
+    if [[ ${SGLOGIN_ROOT_RUNNER-} != sudo ]]; then
+        echo 'SKIP: set SGLOGIN_ROOT_RUNNER=sudo for passwordless isolated root fixtures' >&2
+        exit 77
+    fi
+    root=(sudo -n)
+fi
+for command in bwrap bsdtar python dbus-daemon dbus-monitor; do
+    command -v "$command" >/dev/null || { echo "SKIP: missing $command" >&2; exit 77; }
+done
+if ! "${root[@]}" bwrap --unshare-pid --unshare-net --unshare-ipc --die-with-parent \
+        --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 /usr/bin/true; then
+    echo 'SKIP: disposable root namespaces are unavailable' >&2
+    exit 77
+fi
+
+target=${CARGO_TARGET_DIR:-$repo/target}
+[[ $target == /* ]] || target=$repo/$target
+facts=${SGLOGIN_FACTS_FIXTURE:-$target/debug/examples/facts-fixture}
+compat=${SGLOGIN_COMPATD:-$target/release/logind-compatd}
+sdk=${SGLOGIN_LIBELOGIND:-$target/release/libelogind.so.0}
+cli=${SGLOGIN_LOGINCTL:-$target/release/loginctl}
+native=${SGLOGIN_SEAT_POWERD-}
+require_path() {
+    [[ $2 == /* && -e $2 ]] || { echo "Set $1 to an existing absolute path (got '$2')" >&2; exit 2; }
+}
+require_path SGLOGIN_FACTS_FIXTURE "$facts"
+require_path SGLOGIN_LIBELOGIND "$sdk"
+if [[ $mode != polkit ]]; then
+    require_path SGLOGIN_COMPATD "$compat"
+    require_path SGLOGIN_SEAT_POWERD "$native"
+fi
+if [[ $mode == private || $mode == all ]]; then
+    require_path SGLOGIN_LOGINCTL "$cli"
+fi
+if [[ $mode == desktop || $mode == all ]]; then
+    require_path SGLOGIN_SDBUS_CPP_PACKAGE "${SGLOGIN_SDBUS_CPP_PACKAGE-}"
+    require_path SGLOGIN_LIBSEAT_PACKAGE "${SGLOGIN_LIBSEAT_PACKAGE-}"
+    require_path SGLOGIN_SEAT_CONTEXTD_PACKAGE "${SGLOGIN_SEAT_CONTEXTD_PACKAGE-}"
+    command -v weston >/dev/null || { echo 'SKIP: Weston required for nested desktop' >&2; exit 77; }
+fi
+
+stage=$(mktemp -d "${TMPDIR:-/tmp}/sglogin-artix-fixtures.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+extract() {
+    local channel stem digest archive
+    while read -r channel stem digest; do
+        if [[ $stem == "$1"-* ]]; then
+            archive=$(fetch "$channel" "$stem" "$digest")
+            mkdir -- "$stage/$1"
+            bsdtar -xf "$archive" -C "$stage/$1"
+            return
+        fi
+    done < tests/artix-x86_64.lock
+    echo "No pinned archive for $1" >&2
+    return 1
+}
+if [[ $mode != private ]]; then extract polkit; fi
+mkdir -p "$stage/policy/usr/share/polkit-1/actions" "$stage/policy/usr/share/polkit-1/rules.d" \
+    "$stage/policy/etc/polkit-1/rules.d"
+install -m644 crates/logind-compatd/dist/org.freedesktop.login1.policy "$stage/policy/usr/share/polkit-1/actions/"
+if [[ $mode != private ]]; then
+    cp "$stage/polkit/usr/share/polkit-1/rules.d/50-default.rules" "$stage/policy/usr/share/polkit-1/rules.d/"
+    cp "$stage/polkit/etc/polkit-1/rules.d/99-artix.rules" "$stage/policy/etc/polkit-1/rules.d/"
+fi
+printf '%s\n' 'root:x:0:0:root:/root:/bin/sh' 'polkitd:x:102:102:polkitd:/:/usr/bin/nologin' \
+    'tester:x:1000:1000:tester:/home/test:/bin/sh' > "$stage/passwd"
+printf '%s\n' 'root:x:0:' 'wheel:x:10:' 'polkitd:x:102:' 'tester:x:1000:' > "$stage/group"
+common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session
+    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64
+    --proc /proc --dev /dev --tmpfs /dev/shm --tmpfs /run --tmpfs /tmp --tmpfs /sys --tmpfs /var --tmpfs /home
+    --dir /etc --ro-bind "$stage/passwd" /etc/passwd --ro-bind "$stage/group" /etc/group
+    --perms 0755 --dir /compat-lib
+    --ro-bind "$sdk" /compat-lib/libelogind.so.0
+    --ro-bind "$facts" /facts --chdir / --clearenv --setenv PATH /usr/bin)
+if [[ $mode != private ]]; then
+    common+=(--ro-bind "$stage/policy/etc/polkit-1" /etc/polkit-1
+        --ro-bind "$stage/polkit/usr/lib/polkit-1/polkitd" /polkitd
+        --ro-bind "$stage/polkit/usr/lib" /polkit-lib)
+fi
+[[ $mode == polkit ]] || common+=(--ro-bind "$native" /native --ro-bind "$compat" /compat)
+policy=(--overlay-src "$stage/policy/usr/share" --overlay-src /usr/share --ro-overlay /usr/share
+    --ro-bind "$stage/policy/usr/share/polkit-1" /usr/share/polkit-1)
+loader=/compat-lib:/polkit-lib
+fixtures=crates/logind-compatd/tests
+run() {
+    "${root[@]}" bwrap "${common[@]}" "$@"
+}
+private() {
+    run --ro-bind "$repo/crates/libelogind/tests/private-bus.py" /test.py \
+        /usr/bin/python /test.py /compat-lib/libelogind.so.0 /facts
+    run --ro-bind "$repo/$fixtures/private-bus.py" /test.py --ro-bind "$cli" /loginctl \
+        /usr/bin/python /test.py /compat /native /facts /loginctl
+    echo 'private ABI monitor and login1 recording tests passed'
+}
+polkit() {
+    run "${policy[@]}" --ro-bind "$repo/crates/libelogind/tests/stock-polkit.py" /test.py \
+        --setenv LD_LIBRARY_PATH "$loader" /usr/bin/python /test.py /polkitd /facts
+}
+networkmanager() {
+    extract networkmanager
+    extract libnm
+    run --ro-bind "$stage/networkmanager/usr/bin/NetworkManager" /nm \
+        --ro-bind "$stage/libnm/usr/lib" /libnm --ro-bind "$repo/$fixtures/stock-networkmanager.py" /test.py \
+        --setenv LD_LIBRARY_PATH "$loader:/libnm" /usr/bin/python /test.py /nm /compat /native /facts
+}
+upower() {
+    extract upower
+    extract umockdev
+    cp "$stage/upower/usr/share/polkit-1/rules.d/org.freedesktop.upower.rules" "$stage/policy/usr/share/polkit-1/rules.d/"
+    local verdict
+    for verdict in allow reject; do
+        run "${policy[@]}" --overlay-src "$stage/upower/usr/lib" --overlay-src /usr/lib --ro-overlay /usr/lib \
+            --ro-bind "$stage/upower/usr/share/dbus-1/system-services" /services \
+            --ro-bind "$stage/umockdev/usr/lib" /mock-lib --ro-bind "$repo/$fixtures/stock-upower.py" /test.py \
+            --setenv LD_LIBRARY_PATH "$loader:/mock-lib" --setenv LD_PRELOAD /mock-lib/libumockdev-preload.so.0 \
+            --setenv GI_TYPELIB_PATH /mock-lib/girepository-1.0 \
+            /usr/bin/python /test.py /polkitd /compat /native /facts /services /mock-lib/libumockdev-preload.so.0 "$verdict"
+    done
+}
+desktop() {
+    extract niri
+    extract noctalia
+    mkdir "$stage/desktop-libs"
+    for archive in "$SGLOGIN_SDBUS_CPP_PACKAGE" "$SGLOGIN_LIBSEAT_PACKAGE" "$SGLOGIN_SEAT_CONTEXTD_PACKAGE"; do
+        bsdtar -xf "$archive" -C "$stage/desktop-libs"
+    done
+    local fonts=()
+    [[ ! -d /etc/fonts ]] || fonts=(--ro-bind /etc/fonts /etc/fonts)
+    run --overlay-src "$stage/policy/usr/share" --overlay-src "$stage/noctalia/usr/share" \
+        --overlay-src /usr/share --ro-overlay /usr/share "${fonts[@]}" \
+        --ro-bind "$stage/policy/usr/share/polkit-1" /usr/share/polkit-1 \
+        --ro-bind "$stage/desktop-libs/usr/lib" /desktop-libs \
+        --ro-bind "$stage/niri/usr/bin/niri" /niri \
+        --ro-bind "$stage/niri/usr/share/doc/niri/default-config.kdl" /niri.kdl \
+        --ro-bind "$stage/noctalia/usr/bin/noctalia" /noctalia \
+        --ro-bind "$repo/$fixtures/nested-desktop.py" /test.py --setenv LD_LIBRARY_PATH "$loader:/desktop-libs" \
+        /usr/bin/python /test.py /usr/bin/weston /niri /niri.kdl /noctalia /polkitd /facts /native /compat
+}
+if [[ $mode == all ]]; then
+    private; polkit; networkmanager; upower; desktop
+else
+    "$mode"
+fi

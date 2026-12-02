@@ -43,13 +43,9 @@ make
 make install DESTDIR=/absolute/disposable/stage
 ```
 
-The Python fixtures in `crates/libelogind/tests` and
-`crates/logind-compatd/tests` require a private system-bus address, namespace
-root and a disposable `/run`. The façade test accepts an explicitly provided
-seat-powerd binary and uses its recording backend; it must not run against a
-live service. Build the fake native providers with `cargo build --example
-facts-fixture`. The stock polkit fixture additionally needs the actual stock
-polkit binary and client library on the isolated loader path, a disposable NSS
-fixture, and the scoped policy installed only inside the fixture.
+See [reproducible compatibility fixtures](tests/README.md) for the isolated
+runner and the SHA-256-locked Artix cohort. The fixtures cover the monitor and
+recording power backend, stock polkit, NetworkManager and UPower, and Niri /
+Noctalia on nested Wayland. Never run them against live services.
 
 GPL-3.0-only.

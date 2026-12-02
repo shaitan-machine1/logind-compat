@@ -2,7 +2,9 @@
 """Exact stock-polkit integration, in a private root mount/PID/net fixture only.
 
 Place the tested daemon on /polkitd, the tested libelogind and its matching
-libpolkit-gobject on the explicit loader path, and stage the policy separately.
+libpolkit-gobject on the explicit loader path, and stage the SGLogin policy and
+stock Artix rules. Ordinary suspend is explicitly granted by Artix's rule;
+use the multiple-sessions variant to exercise the activity-sensitive policy.
 """
 import os
 from pathlib import Path
@@ -58,8 +60,8 @@ def main(polkit, facts):
                                                         'uid': dbus.Int32(1000, variant_level=1),
                                                         'start-time': dbus.UInt64(start, variant_level=1)}, signature='sv'))
 
-            def allowed():
-                authorized, _, _ = authority.CheckAuthorization(identity, 'org.freedesktop.login1.suspend',
+            def allowed(action='suspend-multiple-sessions'):
+                authorized, _, _ = authority.CheckAuthorization(identity, 'org.freedesktop.login1.' + action,
                                                                 dbus.Dictionary({}, signature='ss'), dbus.UInt32(0), '')
                 return bool(authorized)
 
@@ -73,6 +75,8 @@ def main(polkit, facts):
             session.terminate()
             session.wait(timeout=4)
             assert not allowed(), 'sessiond absent'
+            assert allowed('suspend'), 'the stock Artix ordinary-suspend rule was not staged'
+            print('stock polkit activity gate passed; Artix rule still grants ordinary suspend without a session')
         finally:
             for child in reversed(children):
                 if child.poll() is None:

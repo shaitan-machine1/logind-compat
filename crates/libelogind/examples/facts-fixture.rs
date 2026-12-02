@@ -11,7 +11,7 @@ fn main() {
     let mode = std::env::args().nth(1).unwrap();
     let bus = Connection::new_address(&std::env::var("FIXTURE_BUS").unwrap()).unwrap();
     let (name, path, interface) = match mode.as_str() {
-        "session" => (
+        "session" | "empty" => (
             "org.SGLogin.Sessiond1",
             "/org/SGLogin/Sessiond1",
             "org.SGLogin.Sessiond1.Manager",
@@ -36,7 +36,10 @@ fn main() {
             let reply = match call.member().as_deref() {
                 Some("GetSession" | "GetSessionByPid") => call.method_return().append1(row()),
                 Some("GetOwnerUidByPid") => call.method_return().append1(1000u32),
-                Some("ListSessions") => call.method_return().append1(vec![row()]),
+                Some("ListSessions") => {
+                    let rows = if mode == "empty" { vec![] } else { vec![row()] };
+                    call.method_return().append1(rows)
+                }
                 Some("GetSessionAttrs") => call.method_return().append1(HashMap::from([
                     ("XDG_SEAT", "seat0"),
                     ("XDG_SESSION_TYPE", "wayland"),

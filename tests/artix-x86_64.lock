@@ -1,0 +1,8 @@
+# repo        archive stem              SHA-256 of <stem>-x86_64.pkg.tar.zst
+world         polkit-128-1              1ae1dd6ba4ce43405eb2afdd6e3ec35cdbf99ec619758d4505d6247662a22622
+world         networkmanager-1.58.1-3   05746243a8be12f53a865db2f37eba329da452ec787bb01e05fa3d0a343173a2
+world         libnm-1.58.1-3            6bda5974aed802573ef114c9cd1bb03bf9a59090afc32ce2bfbc761b30f54413
+world         upower-1.91.5-1           370da0a835b10b686420f8c933e1d353a5008c44b3b0852a0feba327258d3727
+world         umockdev-0.19.9-1         77990e737cdf39b2e7ac70c67a1f775408225fecc2d20ac38baa69351b55cd0b
+world         niri-26.04-1              75e12e6b184a49cfb161f993951509040f8d223e15a352ac7bb20255a5558b76
+galaxy        noctalia-5.6.0-1          1a53be1ddc75cf3e454a5d8838656760ed9486bcde4a83a1427fbcce903c8bdc
