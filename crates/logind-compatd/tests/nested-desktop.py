@@ -16,6 +16,7 @@ import sys
 import time
 
 import dbus
+from fixture_scopes import member_command
 
 LOGIN = 'org.freedesktop.login1'
 MANAGER = LOGIN + '.Manager'
@@ -34,7 +35,7 @@ def wait(test, reason, seconds=12):
 
 def main(weston, niri, config, noctalia, polkit, facts, native, compat):
     assert os.geteuid() == 0 and os.path.ismount('/run') and os.path.ismount('/sys')
-    assert not list(Path('/sys').iterdir()), 'host sysfs must not be visible'
+    assert {node.name for node in Path('/sys').iterdir()} == {'fs'}, 'host sysfs must not be visible'
     root = Path('/run/desktop-fixture')
     root.mkdir(mode=0o755)
     runtime = Path('/run/user/1000')
@@ -59,7 +60,7 @@ def main(weston, niri, config, noctalia, polkit, facts, native, compat):
 
     def logged(label, *argv, **kwargs):
         with (root / label).open('w') as log:
-            return spawn(*user, *argv, stdout=log, stderr=subprocess.STDOUT, **kwargs)
+            return spawn(*member_command([*user, *argv]), stdout=log, stderr=subprocess.STDOUT, **kwargs)
 
     try:
         broker = spawn('dbus-daemon', '--nofork', '--config-file=' + str(busconf),
@@ -89,7 +90,7 @@ def main(weston, niri, config, noctalia, polkit, facts, native, compat):
         shell_env = dict(env, WAYLAND_DEBUG='1')
 
         def command(*words):
-            result = subprocess.run([*user, noctalia, 'msg', *words], env=env, capture_output=True,
+            result = subprocess.run(member_command([*user, noctalia, 'msg', *words]), env=env, capture_output=True,
                                     text=True, timeout=4)
             assert result.returncode == 0 and result.stdout.strip() == 'ok', result.stdout + result.stderr
 

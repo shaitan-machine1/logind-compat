@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Run only in the cgroup and bus namespace assembled by the fixture runner."""
+import errno
+import os
+from pathlib import Path
+import select
+import subprocess as sp
+import sys
+import tempfile
+
+from fixture_scopes import MOUNT, SID, SCOPE, attributes, member_command, move, record, require_fixture
+
+PROBE = '/probe'
+SETUID = ['setpriv', '--reuid=1000', '--regid=1000', '--clear-groups']
+
+
+def run(mode):
+    require_fixture()
+    assert os.path.ismount('/run') and os.path.ismount('/sys') and not Path('/run/dbus/system_bus_socket').exists()
+    children = []
+
+    def start(args, **kwargs):
+        child = sp.Popen(args, text=True, stdout=sp.PIPE, **kwargs)
+        children.append(child)
+        return child
+
+    def line(child):
+        assert select.select([child.stdout], [], [], 5)[0], child.args
+        result = child.stdout.readline().strip()
+        assert result, (child.args, child.poll())
+        return result
+
+    def command(child):
+        child.stdin.write('\n')
+        child.stdin.flush()
+        return line(child)
+
+    with tempfile.TemporaryDirectory(dir='/run', prefix='base-abi-') as name:
+        work = Path(name)
+        work.chmod(0o755)
+
+        def broker(which):
+            conf = work / (which + '.conf')
+            address = 'unix:path=' + str(work / which)
+            conf.write_text(f'''<busconfig><type>system</type><listen>{address}</listen>
+<auth>EXTERNAL</auth><policy context="default"><allow user="*"/><allow own="*"/>
+<allow send_destination="*"/><allow receive_sender="*"/>
+<deny own="org.SGLogin.Fixture.Console"/></policy>
+<policy at_console="true"><allow own="org.SGLogin.Fixture.Console"/></policy>
+</busconfig>''')
+            process = start(['dbus-daemon', '--nofork', '--config-file=' + str(conf), '--print-address=1'])
+            assert line(process).startswith(address)
+            (work / which).chmod(0o777)
+            return address
+
+        try:
+            system, user = broker('system'), broker('user')
+            os.environ['DBUS_SYSTEM_BUS_ADDRESS'] = system
+            os.environ['DBUS_SESSION_BUS_ADDRESS'] = user
+            child = start([PROBE, 'hold'], stdin=sp.PIPE)
+            unique = line(child)
+            record(child.pid, ready='1', XDG_SEAT='seat0', XDG_SESSION_CLASS='user')
+            move(child.pid)
+            snap = start([PROBE, 'snapshot', str(child.pid), unique], stdin=sp.PIPE)
+            assert line(snap) == 'captured'
+            service = MOUNT / 'sessiond/user/1000/service'
+            service.mkdir()
+            move(child.pid, service)
+            sp.run([PROBE, 'unavailable', str(child.pid), str(errno.ENXIO), '1'], check=True, timeout=6)
+            # Both sleep/exit and membership removal occur before the first getter.
+            child.stdin.close()
+            assert child.wait(timeout=6) == 0
+            SCOPE.rmdir()
+            snap.stdin.write('\n')
+            snap.stdin.close()
+            assert snap.wait(timeout=6) == 0
+
+            subject = start([PROBE, 'hold'], stdin=sp.PIPE)
+            line(subject)
+            record(subject.pid, ready='1', XDG_SEAT='seat0', XDG_SESSION_CLASS='user')
+            move(subject.pid)
+            os.setxattr(SCOPE, 'user.scoped.attributes', b'intentionally broken fixture')
+            sp.run([PROBE, 'unavailable', str(subject.pid), str(errno.EIO), '1'], check=True, timeout=6)
+            attrs = {'ready': '1', 'XDG_SEAT': 'seat0', 'XDG_SESSION_CLASS': 'user'}
+            attributes(SCOPE, attrs)
+            sp.run([PROBE, 'unavailable', str(os.getpid()), str(errno.ENXIO), '0'], check=True, timeout=6)
+
+            def chosen(scope=None, env=None, explicit=False):
+                cmd = [PROBE, 'bus'] + (['explicit'] if explicit else [])
+                if scope:
+                    cmd = member_command(cmd, scope)
+                return sp.check_output(cmd, env=env, text=True, timeout=6).strip().split(',')[0]
+
+            assert chosen() == system
+            assert chosen(SCOPE) == user
+            assert chosen(service) == user
+            assert chosen(SCOPE, explicit=True) == system
+            assert chosen(SCOPE, dict(os.environ, DBUS_STARTER_BUS_TYPE='system', DBUS_STARTER_ADDRESS=user)) == system
+            assert chosen(None, dict(os.environ, DBUS_STARTER_ADDRESS=user)) == user
+            assert chosen(service, dict(os.environ, DBUS_SESSION_BUS_ADDRESS='unix:path=/run/absent')).startswith('errno ')
+            print('Credential masks, stable snapshots, saved field errors and bus routing passed')
+            if mode != 'artix':
+                return
+
+            early = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
+            assert line(early) == 'ready' and command(early) == 'denied'
+            Path('/run/systemd/seats').mkdir(parents=True)
+            fresh = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
+            assert line(fresh) == 'ready' and command(fresh) == 'allowed'
+            assert command(early) == 'denied'
+            reload = ['dbus-send', '--bus=' + system, '--print-reply', '--dest=org.freedesktop.DBus',
+                      '/org/freedesktop/DBus', 'org.freedesktop.DBus.ReloadConfig']
+            sp.run(reload, check=True, timeout=5, stdout=sp.DEVNULL)
+            assert command(early) == 'allowed'
+            os.setxattr(SCOPE, 'user.scoped.attributes', b'intentionally broken fixture')
+            failed = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
+            assert failed.wait(timeout=5) != 0, 'negative seat count was not rejected by D-Bus'
+            sp.run(reload, timeout=5, stdout=sp.DEVNULL)
+            assert command(early) == 'allowed', 'failed policy refresh lost the previous policy'
+            attributes(SCOPE, attrs)
+            assert command(fresh) == 'allowed'
+            print('Stock D-Bus marker, new/existing policy, reload and read-error paths passed')
+
+            # Only the custom PAM service and limits file are given to pam_start_confdir.
+            pam = work / 'pam'
+            pam.mkdir()
+            limit = work / 'limits.conf'
+            limit.write_text('tester hard maxlogins 2\n')
+            (pam / 'fixture').write_text(f'session required /usr/lib/security/pam_limits.so conf={limit}\n')
+            second = record(subject.pid, sid='f' + SID[1:], ready='1', XDG_SESSION_CLASS='user')
+            def status():
+                return int(sp.check_output([PROBE, 'pam', str(pam), 'tester'], text=True, timeout=6).strip())
+            assert status() != 0, 'stock pam_limits failed to reject excess login'
+            attributes(second, {'ready': '1', 'REMOTE_HOST': '192.0.2.1'})
+            assert status() == 0, 'stock PAM counted a missing class or failed to load'
+            attributes(second, {'XDG_SESSION_CLASS': 'user'})
+            assert status() == 0, 'stock PAM counted an unpublished scope'
+            print('Stock pam_limits rejection, class absence, and unpublished inventory passed')
+        finally:
+            for child in reversed(children):
+                if child.poll() is None:
+                    child.terminate()
+                child.wait(timeout=6)
+
+
+if __name__ == '__main__':
+    run(sys.argv[1])

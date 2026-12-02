@@ -11,6 +11,7 @@ import time
 import dbus
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
+from fixture_scopes import move
 
 LOGIN = 'org.freedesktop.login1'
 PATH = '/org/freedesktop/login1'
@@ -85,11 +86,12 @@ def tests(compatd, native, facts_fixture, cli):
 
             auth = spawn(sys.executable, __file__, 'policy', address)
             wait(lambda: connection.name_has_owner('org.freedesktop.PolicyKit1'))
-            spawn(facts_fixture, 'session')
+            spawn(facts_fixture, 'session', str(os.getpid()))
             spawn(facts_fixture, 'effective')
             wait(lambda: connection.name_has_owner('org.SGLogin.Sessiond1') and connection.name_has_owner('org.SGLogin.SeatContextd'))
             powerd = start_native()
             login = start_compat()
+            move(os.getpid())
             manager = proxy()
             props = dbus.Interface(manager.proxy_object, PROPS)
             assert manager.CanHibernate() == 'na'

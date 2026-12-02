@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 
+from fixture_scopes import SCOPE, attributes, record
+
 SID = b'0123456789abcdef0123456789abcdef'
 
 
@@ -61,20 +63,23 @@ def main(library, fake_provider):
             session = provider('session')
             monitor = c.c_void_p()
             try:
-                assert sdk.sd_login_monitor_new(None, c.byref(monitor)) == 0
+                assert sdk.sd_login_monitor_new(b'session', c.byref(monitor)) == 0
                 fd = sdk.sd_login_monitor_get_fd(monitor)
                 assert select.select([fd], [], [], 4)[0]
                 assert sdk.sd_login_monitor_flush(monitor) == 0
                 assert sdk.sd_session_is_active(SID) == 0
                 assert string(sdk.sd_session_get_seat, SID) == b'seat0'
-                assert string(sdk.sd_session_get_state, SID) == -errno.EHOSTDOWN
+                assert string(sdk.sd_session_get_state, SID) == b'online'
                 assert sdk.sd_uid_get_sessions(1000, 0, None) == 1
-                assert sdk.sd_uid_get_sessions(1000, 1, None) == -errno.EHOSTDOWN
+                assert sdk.sd_uid_get_sessions(1000, 1, None) == 0
+                assert sdk.sd_uid_get_seats(1000, 0, None) == 1
+                assert sdk.sd_uid_get_seats(1000, 1, None) == 0
+                assert string(sdk.sd_session_get_class, SID) == b'user'
 
                 for mode, active, state in [('effective', 1, b'active'),
                                             ('ineffective', 0, b'online'),
                                             ('missing', 0, b'online'),
-                                            ('failure', 0, -errno.EIO)]:
+                                            ('failure', 0, b'online')]:
                     seat = provider(mode)
                     try:
                         assert select.select([fd], [], [], 4)[0], 'owner replacement was missed'
@@ -83,8 +88,21 @@ def main(library, fake_provider):
                         assert string(sdk.sd_session_get_seat, SID) == b'seat0'
                         assert string(sdk.sd_session_get_state, SID) == state
                         assert sdk.sd_uid_get_sessions(1000, 0, None) == 1
-                        assert sdk.sd_uid_get_sessions(1000, 1, None) == (active if mode != 'failure' else -errno.EIO)
+                        assert sdk.sd_uid_get_sessions(1000, 1, None) == active
                         assert sdk.sd_login_monitor_flush(monitor) == 0
+                        if mode == 'effective':
+                            # Wait for the resubscribed owner, then test a VT-like
+                            # edge without a provider-owner or inventory change.
+                            import time
+                            time.sleep(.2)
+                            sdk.sd_login_monitor_flush(monitor)
+                            subprocess.run(['dbus-send', '--bus=' + address, '--print-reply',
+                                            '--dest=org.SGLogin.SeatContextd', '/org/SGLogin/SeatContextd',
+                                            'org.SGLogin.SeatContextd.Manager.Toggle'], check=True, stdout=subprocess.DEVNULL)
+                            assert select.select([fd], [], [], 4)[0], 'session category missed activity edge'
+                            assert sdk.sd_uid_get_sessions(1000, 0, None) == 1
+                            assert sdk.sd_session_is_active(SID) == 0
+                            assert sdk.sd_login_monitor_flush(monitor) == 0
                     finally:
                         stop(seat)
             finally:
@@ -92,7 +110,23 @@ def main(library, fake_provider):
                     assert sdk.sd_login_monitor_unref(monitor) is None
                 stop(session)
             assert sdk.sd_session_is_active(SID) == 0
-            assert string(sdk.sd_session_get_seat, SID) == -errno.EHOSTDOWN
+            assert string(sdk.sd_session_get_seat, SID) == b'seat0'
+            leader = c.c_int()
+            assert sdk.sd_session_get_leader(SID, c.byref(leader)) == -errno.ENODATA
+            assert sdk.sd_get_sessions(None) == 1
+            os.rmdir(SCOPE)
+            assert sdk.sd_get_sessions(None) == 0
+            assert string(sdk.sd_session_get_seat, SID) == -errno.ENXIO
+            other = record(os.getpid(), uid=1001, ready='1', REMOTE_HOST='127.0.0.1')
+            assert sdk.sd_session_is_remote(SID) == 1
+            attributes(other, {'ready': '1'})
+            assert sdk.sd_session_is_remote(SID) == 0
+            attributes(other, {'ready': '1', 'REMOTE_HOST': 'test.LOCALHOST.'})
+            assert sdk.sd_session_is_remote(SID) == 0
+            os.setxattr(other, 'user.scoped.attributes', b'invalid test record')
+            assert sdk.sd_get_sessions(None) == -errno.EIO
+            assert sdk.sd_uid_get_seats(1000, 0, None) == 0
+            assert sdk.sd_session_is_remote(SID) == -errno.EIO
         finally:
             stop(bus)
 

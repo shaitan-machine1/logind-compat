@@ -15,6 +15,7 @@ import tempfile
 import time
 
 import dbus
+from fixture_scopes import MOUNT, SSH, SCOPE, move, record
 
 
 def main(polkit, facts):
@@ -44,8 +45,8 @@ def main(polkit, facts):
             os.environ['FIXTURE_BUS'] = address
             bus = dbus.bus.BusConnection(address)
             spawn(polkit, '--no-debug')
-            session = spawn(facts, 'session')
-            subject = spawn('setpriv', '--reuid=1000', '--regid=1000', '--clear-groups', 'sleep', '30')
+            subject = spawn('setpriv', '--reuid=1000', '--regid=1000', '--clear-groups', 'sleep', '60')
+            session = spawn(facts, 'session', str(subject.pid))
             start = None
             for _ in range(100):
                 if (bus.name_has_owner('org.freedesktop.PolicyKit1')
@@ -55,6 +56,7 @@ def main(polkit, facts):
                     break
                 time.sleep(.03)
             assert start, 'polkit, native facts, or nonroot subject did not start'
+            move(subject.pid)
             authority = dbus.Interface(bus.get_object('org.freedesktop.PolicyKit1', '/org/freedesktop/PolicyKit1/Authority', introspect=False), 'org.freedesktop.PolicyKit1.Authority')
             identity = ('unix-process', dbus.Dictionary({'pid': dbus.UInt32(subject.pid, variant_level=1),
                                                         'uid': dbus.Int32(1000, variant_level=1),
@@ -72,11 +74,22 @@ def main(polkit, facts):
                 seat.terminate()
                 seat.wait(timeout=4)
                 assert not allowed(), 'provider absent'
+            ssh = spawn('sleep', '60')
+            scope = record(ssh.pid, sid=SSH, ready='1', REMOTE_HOST='192.0.2.1')
+            move(ssh.pid, scope)
+            assert allowed(), 'separate classless seatless session did not make local subject UID active'
+            move(subject.pid, scope)
+            assert not allowed(), 'seatless subject incorrectly counted as local'
+            move(subject.pid)
+            ssh.terminate()
+            ssh.wait(timeout=4)
+            scope.rmdir()
             session.terminate()
             session.wait(timeout=4)
-            assert not allowed(), 'sessiond absent'
+            move(subject.pid, MOUNT)
+            SCOPE.rmdir()
             assert allowed('suspend'), 'the stock Artix ordinary-suspend rule was not staged'
-            print('stock polkit activity gate passed; Artix rule still grants ordinary suspend without a session')
+            print('stock polkit activity and locality gate passed; Artix ordinary suspend still allowed')
         finally:
             for child in reversed(children):
                 if child.poll() is None:

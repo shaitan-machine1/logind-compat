@@ -5,11 +5,11 @@ cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 repo=$PWD
 
 usage() {
-    echo 'usage: run-artix-fixtures.sh fetch|private|polkit|networkmanager|upower|desktop|all [absolute archive cache]' >&2
+    echo 'usage: run-artix-fixtures.sh fetch|base|private|polkit|networkmanager|upower|desktop|all [absolute archive cache]' >&2
     exit 2
 }
 mode=${1:-}
-case "$mode" in fetch|private|polkit|networkmanager|upower|desktop|all) ;; *) usage ;; esac
+case "$mode" in fetch|base|private|polkit|networkmanager|upower|desktop|all) ;; *) usage ;; esac
 (( $# <= 2 )) || usage
 cache=${2:-${XDG_CACHE_HOME:-$HOME/.cache}/sglogin-artix-fixtures}
 [[ $cache == /* ]] || usage
@@ -23,8 +23,11 @@ fetch() {
     if [[ ! -f $archive ]]; then
         [[ -n $mirror ]] || { echo "Offline cache is missing $archive" >&2; return 1; }
         input=$(mktemp "$cache/.artix-download.XXXXXXXX")
+        local name=${stem%-*-*}
         if ! curl -fLSs --retry 2 --max-time 90 \
-                "${mirror%/}/$channel/os/x86_64/${archive##*/}" -o "$input"; then
+                "${mirror%/}/$channel/os/x86_64/${archive##*/}" -o "$input" &&
+           ! curl -fLSs --retry 2 --max-time 90 \
+                "https://archive.artixlinux.org/packages/${name:0:1}/$name/${archive##*/}" -o "$input"; then
             rm -f -- "$input"
             echo "Supply the pinned archive manually at $archive" >&2
             return 1
@@ -70,7 +73,7 @@ target=${CARGO_TARGET_DIR:-$repo/target}
 [[ $target == /* ]] || target=$repo/$target
 facts=${SGLOGIN_FACTS_FIXTURE:-$target/debug/examples/facts-fixture}
 compat=${SGLOGIN_COMPATD:-$target/release/logind-compatd}
-sdk=${SGLOGIN_LIBELOGIND:-$target/release/libelogind.so.0}
+sdk=${SGLOGIN_LIBELOGIND:-$target/elogind/stage/usr/lib/libelogind.so.0}
 cli=${SGLOGIN_LOGINCTL:-$target/release/loginctl}
 native=${SGLOGIN_SEAT_POWERD-}
 require_path() {
@@ -78,7 +81,7 @@ require_path() {
 }
 require_path SGLOGIN_FACTS_FIXTURE "$facts"
 require_path SGLOGIN_LIBELOGIND "$sdk"
-if [[ $mode != polkit ]]; then
+if [[ $mode != polkit && $mode != base ]]; then
     require_path SGLOGIN_COMPATD "$compat"
     require_path SGLOGIN_SEAT_POWERD "$native"
 fi
@@ -86,14 +89,28 @@ if [[ $mode == private || $mode == all ]]; then
     require_path SGLOGIN_LOGINCTL "$cli"
 fi
 if [[ $mode == desktop || $mode == all ]]; then
-    require_path SGLOGIN_SDBUS_CPP_PACKAGE "${SGLOGIN_SDBUS_CPP_PACKAGE-}"
     require_path SGLOGIN_LIBSEAT_PACKAGE "${SGLOGIN_LIBSEAT_PACKAGE-}"
     require_path SGLOGIN_SEAT_CONTEXTD_PACKAGE "${SGLOGIN_SEAT_CONTEXTD_PACKAGE-}"
     command -v weston >/dev/null || { echo 'SKIP: Weston required for nested desktop' >&2; exit 77; }
 fi
 
 stage=$(mktemp -d "${TMPDIR:-/tmp}/sglogin-artix-fixtures.XXXXXXXX")
-trap 'rm -rf -- "$stage"' EXIT
+fixture=/sys/fs/cgroup/sglogin-tests
+if [[ $(stat -f -c %T /sys/fs/cgroup) != cgroup2fs ]] || ! "${root[@]}" mkdir -- "$fixture"; then
+    rmdir -- "$stage"
+    echo 'SKIP: could not exclusively allocate the real test cgroup root' >&2
+    exit 77
+fi
+cleanup() {
+    local rc=$?
+    trap - EXIT
+    rm -rf -- "$stage"
+    if ! "${root[@]}" find "$fixture" -depth -type d -exec rmdir -- '{}' \;; then rc=1; fi
+    if [[ -e $fixture ]]; then echo "Fixture cleanup incomplete: $fixture" >&2; rc=1; fi
+    exit "$rc"
+}
+trap cleanup EXIT
+fixture_count=0
 extract() {
     local channel stem digest archive
     while read -r channel stem digest; do
@@ -107,11 +124,15 @@ extract() {
     echo "No pinned archive for $1" >&2
     return 1
 }
-if [[ $mode != private ]]; then extract polkit; fi
+if [[ $mode != private && $mode != base ]]; then extract polkit; fi
+if [[ $mode == base ]] && ! readelf -Wd /usr/bin/dbus-daemon | grep -F 'Shared library: [libelogind.so.0]' >/dev/null; then
+    echo 'SKIP: use stock Artix D-Bus linked to libelogind for the base-OS policy fixture' >&2
+    exit 77
+fi
 mkdir -p "$stage/policy/usr/share/polkit-1/actions" "$stage/policy/usr/share/polkit-1/rules.d" \
     "$stage/policy/etc/polkit-1/rules.d"
 install -m644 crates/logind-compatd/dist/org.freedesktop.login1.policy "$stage/policy/usr/share/polkit-1/actions/"
-if [[ $mode != private ]]; then
+if [[ $mode != private && $mode != base ]]; then
     cp "$stage/polkit/usr/share/polkit-1/rules.d/50-default.rules" "$stage/policy/usr/share/polkit-1/rules.d/"
     cp "$stage/polkit/etc/polkit-1/rules.d/99-artix.rules" "$stage/policy/etc/polkit-1/rules.d/"
 fi
@@ -124,29 +145,44 @@ common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-sessio
     --dir /etc --ro-bind "$stage/passwd" /etc/passwd --ro-bind "$stage/group" /etc/group
     --perms 0755 --dir /compat-lib
     --ro-bind "$sdk" /compat-lib/libelogind.so.0
-    --ro-bind "$facts" /facts --chdir / --clearenv --setenv PATH /usr/bin)
-if [[ $mode != private ]]; then
+    --ro-bind "$facts" /facts --ro-bind "$repo/tests/fixture_scopes.py" /fixture_scopes.py
+    --chdir / --clearenv --setenv PATH /usr/bin --setenv PYTHONDONTWRITEBYTECODE 1)
+if [[ $mode != private && $mode != base ]]; then
     common+=(--ro-bind "$stage/policy/etc/polkit-1" /etc/polkit-1
         --ro-bind "$stage/polkit/usr/lib/polkit-1/polkitd" /polkitd
         --ro-bind "$stage/polkit/usr/lib" /polkit-lib)
 fi
-[[ $mode == polkit ]] || common+=(--ro-bind "$native" /native --ro-bind "$compat" /compat)
+[[ $mode == polkit || $mode == base ]] || common+=(--ro-bind "$native" /native --ro-bind "$compat" /compat)
 policy=(--overlay-src "$stage/policy/usr/share" --overlay-src /usr/share --ro-overlay /usr/share
     --ro-bind "$stage/policy/usr/share/polkit-1" /usr/share/polkit-1)
 loader=/compat-lib:/polkit-lib
 fixtures=crates/logind-compatd/tests
 run() {
-    "${root[@]}" bwrap "${common[@]}" "$@"
+    fixture_count=$((fixture_count + 1))
+    local scope=$fixture/run-$fixture_count
+    "${root[@]}" mkdir -- "$scope"
+    "${root[@]}" bwrap "${common[@]}" --perms 0755 --dir /sys/fs --bind "$scope" /sys/fs/cgroup "$@"
+}
+credential_probe() {
+    local include=${SGLOGIN_LIBELOGIND_INCLUDE:-$(dirname -- "$sdk")/../include/elogind}
+    cc -Wall -Wextra -Werror -I"$include" -L"$(dirname -- "$sdk")" \
+        "$repo/tests/base-abi.c" -l:libelogind.so.0 -lpam -o "$stage/probe"
+    run --ro-bind "$stage/probe" /probe --ro-bind "$repo/tests/base-abi.py" /base.py \
+        --setenv LD_LIBRARY_PATH /compat-lib --setenv LD_BIND_NOW 1 /usr/bin/python /base.py "$1"
+}
+base() {
+    credential_probe artix
 }
 private() {
-    run --ro-bind "$repo/crates/libelogind/tests/private-bus.py" /test.py \
+    credential_probe local
+    run --ro-bind "$repo/crates/elogind-backend/tests/private-bus.py" /test.py \
         /usr/bin/python /test.py /compat-lib/libelogind.so.0 /facts
     run --ro-bind "$repo/$fixtures/private-bus.py" /test.py --ro-bind "$cli" /loginctl \
         /usr/bin/python /test.py /compat /native /facts /loginctl
     echo 'private ABI monitor and login1 recording tests passed'
 }
 polkit() {
-    run "${policy[@]}" --ro-bind "$repo/crates/libelogind/tests/stock-polkit.py" /test.py \
+    run "${policy[@]}" --ro-bind "$repo/crates/elogind-backend/tests/stock-polkit.py" /test.py \
         --setenv LD_LIBRARY_PATH "$loader" /usr/bin/python /test.py /polkitd /facts
 }
 networkmanager() {
@@ -173,8 +209,10 @@ upower() {
 desktop() {
     extract niri
     extract noctalia
+    extract sdbus-cpp
     mkdir "$stage/desktop-libs"
-    for archive in "$SGLOGIN_SDBUS_CPP_PACKAGE" "$SGLOGIN_LIBSEAT_PACKAGE" "$SGLOGIN_SEAT_CONTEXTD_PACKAGE"; do
+    cp -a "$stage/sdbus-cpp/usr/lib/." "$stage/desktop-libs/"
+    for archive in "$SGLOGIN_LIBSEAT_PACKAGE" "$SGLOGIN_SEAT_CONTEXTD_PACKAGE"; do
         bsdtar -xf "$archive" -C "$stage/desktop-libs"
     done
     local fonts=()

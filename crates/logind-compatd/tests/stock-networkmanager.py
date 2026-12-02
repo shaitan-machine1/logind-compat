@@ -31,7 +31,7 @@ def wait(test, message, timeout=8):
 
 def main(networkmanager, compat, native, facts):
     assert os.geteuid() == 0 and os.path.ismount('/run') and os.path.ismount('/sys')
-    assert not list(Path('/sys').iterdir()), 'host sysfs must not be visible'
+    assert {node.name for node in Path('/sys').iterdir()} == {'fs'}, 'host sysfs must not be visible'
     assert all(row.split(':', 1)[0].strip() == 'lo'
                for row in Path('/proc/net/dev').read_text().splitlines()[2:]), 'host network must not be visible'
     with tempfile.TemporaryDirectory(dir='/run', prefix='nm-gate-') as tmp:

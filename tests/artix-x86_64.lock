@@ -6,3 +6,4 @@ world         upower-1.91.5-1           370da0a835b10b686420f8c933e1d353a5008c44
 world         umockdev-0.19.9-1         77990e737cdf39b2e7ac70c67a1f775408225fecc2d20ac38baa69351b55cd0b
 world         niri-26.04-1              75e12e6b184a49cfb161f993951509040f8d223e15a352ac7bb20255a5558b76
 galaxy        noctalia-5.6.0-1          1a53be1ddc75cf3e454a5d8838656760ed9486bcde4a83a1427fbcce903c8bdc
+world         sdbus-cpp-2.3.1-1         9cb6fcfb476cca84257ffd1a7ae623fefb2b401aa029b71fcc86432741c25e1e

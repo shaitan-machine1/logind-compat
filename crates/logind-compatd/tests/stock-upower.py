@@ -41,7 +41,7 @@ def wait(predicate, message, timeout=5):
 def main(polkit, compat, native, facts, services, preload, mode='allow'):
     assert mode in ('allow', 'reject')
     assert os.geteuid() == 0 and os.path.ismount('/run') and os.path.ismount('/sys')
-    assert not list(Path('/sys').iterdir()), 'host sysfs must not be visible'
+    assert {node.name for node in Path('/sys').iterdir()} == {'fs'}, 'host sysfs must not be visible'
     with tempfile.TemporaryDirectory(dir='/run', prefix='upower-gate-') as tmp:
         root = Path(tmp)
         root.chmod(0o755)
