@@ -4,7 +4,9 @@ import errno
 import os
 from pathlib import Path
 import select
+import socket
 import subprocess as sp
+import ctypes as c
 import sys
 import tempfile
 
@@ -110,6 +112,27 @@ def run(mode):
             assert chosen(SCOPE, dict(os.environ, DBUS_STARTER_BUS_TYPE='system', DBUS_STARTER_ADDRESS=user)) == system
             assert chosen(None, dict(os.environ, DBUS_STARTER_ADDRESS=user)) == user
             assert chosen(service, dict(os.environ, DBUS_SESSION_BUS_ADDRESS='unix:path=/run/absent')).startswith('errno ')
+            sdk = c.CDLL('/compat-lib/libelogind.so.0')
+            libc = c.CDLL(None)
+            libc.free.argtypes = (c.c_void_p,)
+            a, b = socket.socketpair()
+            with a, b:
+                move(os.getpid())
+                try:
+                    for lookup in (sdk.sd_peer_get_session, sdk.sd_peer_get_slice, sdk.sd_peer_get_user_slice):
+                        value = c.c_void_p()
+                        assert lookup(a.fileno(), c.byref(value)) == 0
+                        assert c.string_at(value) == SID.encode()
+                        libc.free(value)
+                    uid = c.c_uint()
+                    assert sdk.sd_peer_get_owner_uid(a.fileno(), c.byref(uid)) == 0 and uid.value == 1000
+                    move(os.getpid(), service)
+                    assert sdk.sd_peer_get_session(a.fileno(), c.byref(value)) == -errno.ENXIO
+                    assert sdk.sd_peer_get_owner_uid(a.fileno(), c.byref(uid)) == 0 and uid.value == 1000
+                finally:
+                    move(os.getpid(), MOUNT)
+                assert sdk.sd_peer_get_owner_uid(a.fileno(), c.byref(uid)) == -errno.ENXIO
+                assert sdk.sd_peer_get_session(-1, c.byref(value)) == -errno.EBADF
             routing = start([PROBE, 'default'], stdin=sp.PIPE)
             for scope, address in [(MOUNT, system), (SCOPE, user), (service, user), (MOUNT, system)]:
                 move(routing.pid, scope)

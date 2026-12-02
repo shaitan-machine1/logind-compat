@@ -57,8 +57,10 @@ SGLOGIN_SESSIOND_FIXTURE_DIR=/absolute/new/stage tests/run-artix-fixtures.sh pam
 
 This opens real PAM transactions and an isolated sessiond/private user manager
 with stock Artix `pam_limits` and `pam_motd`. The launcher is a foreground
-fixture. The hosts supply the PAM inputs associated with greetd, SSH and VT
-login; this does not execute those actual login programs or modify host PAM.
+fixture. It tests a supplied greetd-style class and opens classless sessions
+using stock `login` on a private PTY and stock OpenSSH on private loopback. Its
+PAM files, accounts, limits, banner and test keys are disposable; this does
+not change host PAM or exercise a physical VT or greeter.
 
 To test the stock zram utility without touching a host block device, give the
 runner a readable boot kernel matching the local module tree and a staged
