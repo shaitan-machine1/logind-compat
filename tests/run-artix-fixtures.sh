@@ -139,9 +139,12 @@ if [[ $mode != private && $mode != base && $mode != pam ]]; then
     cp "$stage/polkit/usr/share/polkit-1/rules.d/50-default.rules" "$stage/policy/usr/share/polkit-1/rules.d/"
     cp "$stage/polkit/etc/polkit-1/rules.d/99-artix.rules" "$stage/policy/etc/polkit-1/rules.d/"
 fi
+tester_shell=/bin/sh
+[[ $mode != pam ]] || tester_shell=/fixture-shell/login-shell
 printf '%s\n' 'root:x:0:0:root:/root:/bin/sh' 'polkitd:x:102:102:polkitd:/:/usr/bin/nologin' \
-    'tester:x:1000:1000:tester:/home/test:/bin/sh' > "$stage/passwd"
-printf '%s\n' 'root:x:0:' 'wheel:x:10:' 'polkitd:x:102:' 'tester:x:1000:' > "$stage/group"
+    'sshd:x:99:99:sshd:/var/empty:/usr/bin/nologin' \
+    "tester:x:1000:1000:tester:/home/test:$tester_shell" > "$stage/passwd"
+printf '%s\n' 'root:x:0:' 'wheel:x:10:' 'sshd:x:99:' 'polkitd:x:102:' 'tester:x:1000:' > "$stage/group"
 common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session
     --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64
     --proc /proc --dev /dev --tmpfs /dev/shm --tmpfs /run --tmpfs /tmp --tmpfs /sys --tmpfs /var --tmpfs /home
@@ -190,7 +193,11 @@ base() {
 pam() {
     build_probe
     local fixture_pam=$stage/pam.d line
+    for command in login ssh sshd ssh-keygen ip; do
+        command -v "$command" >/dev/null || { echo "SKIP: $command is required for frontend probes" >&2; return 77; }
+    done
     mkdir -- "$fixture_pam"
+    install -m755 "$repo/tests/pam-observer.sh" "$stage/fixture-login-shell"
     while IFS= read -r line; do
         line=${line/pam_sessiond_core.so/\/sessiond-fixture\/libpam_sessiond_core.so}
         line=${line/pam_sessiond_ready.so/\/sessiond-fixture\/libpam_sessiond_ready.so}
@@ -203,8 +210,15 @@ pam() {
         'session required pam_limits.so conf=/run/sessiond-stage/limits' \
         'session optional pam_motd.so motd=/run/sessiond-stage/banner motd_dir=/run/sessiond-stage/empty' \
         > "$fixture_pam/fixture"
+    for service in login sshd; do
+        printf '%s\n' 'auth required pam_permit.so' 'account required pam_permit.so' \
+            'session include fixture' > "$fixture_pam/$service"
+    done
+    printf '%s\n' /fixture-shell/login-shell > "$stage/shells"
     run --ro-bind "$SGLOGIN_SESSIOND_FIXTURE_DIR" /sessiond-fixture \
         --ro-bind "$fixture_pam" /etc/pam.d --ro-bind "$stage/probe" /probe \
+        --perms 0755 --dir /fixture-shell --ro-bind "$stage/fixture-login-shell" /fixture-shell/login-shell \
+        --ro-bind "$stage/shells" /etc/shells \
         --ro-bind "$repo/tests/pam-integration.py" /pam.py \
         --setenv LD_LIBRARY_PATH /compat-lib --setenv LD_BIND_NOW 1 /usr/bin/python /pam.py
 }

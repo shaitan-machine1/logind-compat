@@ -4,7 +4,9 @@ import ctypes as c
 import errno
 import os
 from pathlib import Path
+import pty
 import select
+import socket
 import subprocess as sp
 import time
 
@@ -98,6 +100,97 @@ scope_timeout = "200ms"
         assert child.stderr.readline() == 'Disposable SGLogin session banner\n'
         return child, sid, Path(runtime)
 
+    def inspect_frontends():
+        def observe(read, descriptor):
+            end = time.monotonic() + 10
+            output = b''
+            while time.monotonic() < end and select.select([descriptor], [], [], max(0, end - time.monotonic()))[0]:
+                chunk = read()
+                if not chunk:
+                    break
+                output += chunk
+                if b'sglogin-observer ' in output and b'\n' in output.split(b'sglogin-observer ', 1)[1]:
+                    sid, klass = output.split(b'sglogin-observer ', 1)[1].splitlines()[0].split()
+                    assert klass == b'absent' and len(sid) == 32, output
+                    assert output.count(b'Disposable SGLogin session banner') == 1, output
+                    return sid.decode()
+            raise AssertionError(output)
+
+        home = Path('/home/test')
+        home.mkdir(mode=0o700)
+        os.chown(home, 1000, 1000)
+        master, slave = pty.openpty()
+        try:
+            vt = sp.Popen(['setsid', '--ctty', '/usr/bin/login', '-f', 'tester'],
+                          stdin=slave, stdout=slave, stderr=slave)
+            children.append(vt)
+        finally:
+            os.close(slave)
+        try:
+            sid = observe(lambda: os.read(master, 4096), master)
+            getter('sd_session_get_class', sid, -errno.ENODATA)
+            tty = c.c_void_p()
+            assert sdk.sd_session_get_tty(sid.encode(), c.byref(tty)) == 0
+            assert b'pts/' in c.string_at(tty), c.string_at(tty)
+            libc.free(tty)
+            os.write(master, b'close\n')
+            assert vt.wait(timeout=10) == 0
+        finally:
+            os.close(master)
+        wait(lambda: sdk.sd_get_sessions(None) == 0, 'stock login scope cleanup')
+
+        # All sockets and keys below are private to the disposable test. No
+        # host sshd configuration, agent, credentials or network are visible.
+        sp.run(['ip', 'link', 'set', 'lo', 'up'], check=True, timeout=5)
+        for name in ('host', 'client'):
+            sp.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(WORK / name)], check=True, timeout=5)
+        port = 48522
+        known_hosts = WORK / 'known_hosts'
+        known_hosts.write_text(f'[127.0.0.1]:{port} ' + (WORK / 'host.pub').read_text())
+        ssh_conf = WORK / 'sshd.conf'
+        ssh_conf.write_text(f'''Port {port}
+ListenAddress 127.0.0.1
+HostKey {WORK}/host
+PidFile {WORK}/sshd.pid
+AuthorizedKeysFile {WORK}/client.pub
+StrictModes no
+UsePAM yes
+UseDNS no
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers tester
+PrintMotd no
+''')
+        (Path('/var/empty')).mkdir(exist_ok=True)
+        server = sp.Popen(['/usr/bin/sshd', '-D', '-e', '-f', str(ssh_conf)])
+        children.append(server)
+
+        def listening():
+            assert server.poll() is None, 'fixture sshd failed'
+            try:
+                with socket.create_connection(('127.0.0.1', port), timeout=.2):
+                    return True
+            except OSError:
+                return False
+
+        wait(listening, 'private SSH listener')
+        client = sp.Popen(['ssh', '-F', '/dev/null', '-T', '-o', 'IdentitiesOnly=yes',
+                           '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+                           '-o', f'UserKnownHostsFile={known_hosts}', '-i', str(WORK / 'client'),
+                           '-p', str(port), 'tester@127.0.0.1'], stdin=sp.PIPE,
+                          stdout=sp.PIPE, stderr=sp.STDOUT)
+        children.append(client)
+        sid = observe(lambda: os.read(client.stdout.fileno(), 4096), client.stdout.fileno())
+        getter('sd_session_get_class', sid, -errno.ENODATA)
+        getter('sd_session_get_remote_host', sid, '127.0.0.1')
+        client.stdin.write(b'close\n')
+        client.stdin.close()
+        assert client.wait(timeout=10) == 0
+        wait(lambda: sdk.sd_get_sessions(None) == 0, 'stock SSH scope cleanup')
+        print('Stock login on a private PTY and stock loopback SSH publish no class')
+
     def close_session(child):
         child.stdin.write('\n')
         child.stdin.close()
@@ -145,6 +238,7 @@ scope_timeout = "200ms"
             close_session(child)
         wait(lambda: sdk.sd_get_sessions(None) == 0 and not manager.exists(), 'scope/manager cleanup')
         print('Native PAM publication, stock limits and MOTD, and private manager startup/reuse/drain passed')
+        inspect_frontends()
     finally:
         if monitor.value:
             sdk.sd_login_monitor_unref(monitor)
