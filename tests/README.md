@@ -65,7 +65,7 @@ The polkit test includes stock Artix rules. The activity-sensitive check uses
 `suspend-multiple-sessions`: its inactive or unverifiable cases must not be
 allowed. The unmodified Artix `99-artix.rules` independently grants ordinary
 `suspend`, `power-off`, and `reboot` even without an active session. The test
-checks that this rule was actually loaded; it does not endorse the policy for
-an installed profile. UPower uses its shipped root activation and override
-rule; a separate phase rejects its flagged call with a fixture authority and
-verifies that the subsequent stock retry still cannot pass a held block.
+checks that this rule was actually loaded. The Artix profile retains that
+stock rule without installing a copy. UPower uses its shipped root activation
+and override rule; a separate phase rejects its flagged call with a fixture
+authority and verifies that the subsequent stock retry still cannot pass a held block.
