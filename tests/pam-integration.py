@@ -96,9 +96,18 @@ ready_timeout = "5s"
         (WORK / 'bus').chmod(0o777)
         control = MOUNT / 'fixture-daemon'
         control.mkdir()
-        daemon = reply(member_command([str(NATIVE / 'sessiond'), '--config', str(conf), '--ready-fd', '1'], control))
-        wait(lambda: select.select([daemon.stdout], [], [], 0)[0], 'sessiond did not notify readiness')
-        assert daemon.stdout.read(1) == '\n' and daemon.poll() is None
+        read_fd, write_fd = os.pipe()
+        try:
+            daemon = sp.Popen(member_command([str(NATIVE / 'sessiond'), '--config', str(conf),
+                                              '--ready-fd', str(write_fd)], control), pass_fds=(write_fd,))
+            children.append(daemon)
+        finally:
+            os.close(write_fd)
+        try:
+            assert select.select([read_fd], [], [], 10)[0], 'sessiond did not notify readiness'
+            assert os.read(read_fd, 1) == b'\n' and daemon.poll() is None
+        finally:
+            os.close(read_fd)
         assert sdk.sd_get_sessions(None) == 0
         greetd, graphical, runtime = open_session('greetd')
         manager = runtime / 'manager-instance'

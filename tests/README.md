@@ -46,7 +46,31 @@ via absolute `SGLOGIN_LIBELOGIND`, `SGLOGIN_LIBELOGIND_INCLUDE` (the directory
 containing `systemd/sd-bus.h`), `SGLOGIN_COMPATD`, `SGLOGIN_LOGINCTL`, and
 `SGLOGIN_FACTS_FIXTURE`. A caller-supplied `SGLOGIN_FIXTURE_DEPS` can point at
 the `usr` subtree of extracted, matching distro dependencies for Python, GI
-and clients; no installation is needed. The default archive cache survives deletion of
+and clients; no installation is needed.
+
+For the native PAM integration, pass a pinned sessiond checkout explicitly:
+
+```sh
+tests/prepare-sessiond-fixture.sh /absolute/path/to/sessiond /absolute/new/stage
+SGLOGIN_SESSIOND_FIXTURE_DIR=/absolute/new/stage tests/run-artix-fixtures.sh pam "$CACHE"
+```
+
+This opens real PAM transactions and an isolated sessiond/private user manager
+with stock Artix `pam_limits` and `pam_motd`. The launcher is a foreground
+fixture. The hosts supply the PAM inputs associated with greetd, SSH and VT
+login; this does not execute those actual login programs or modify host PAM.
+
+To test the stock zram utility without touching a host block device, give the
+runner a readable boot kernel matching the local module tree and a staged
+SDK. It boots a diskless QEMU guest with networking disabled and exercises
+initialization, an exclusive-lock collision, and reset:
+
+```sh
+tests/zram-guest.sh "$PWD/target/elogind/stage/usr/lib/libelogind.so.0" /boot/vmlinuz-linux
+```
+
+`QEMU`, `QEMU_DATA` and `KERNEL_RELEASE` can select an extracted QEMU, its
+firmware directory and the matching installed kernel module release. The default archive cache survives deletion of
 `/tmp`. Archive versions and SHA-256 digests are in `artix-x86_64.lock` and
 verified before unpacking. Use `SGLOGIN_ARTIX_MIRROR` to select another mirror
 ending in `/repos`; if mirrors have rotated, place the exact archives in the
