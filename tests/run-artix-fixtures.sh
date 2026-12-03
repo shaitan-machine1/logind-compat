@@ -193,6 +193,11 @@ base() {
 pam() {
     build_probe
     local fixture_pam=$stage/pam.d line
+    local launcher=()
+    if [[ -f $SGLOGIN_SESSIOND_FIXTURE_DIR/packaged-launcher ]]; then
+        install -Dm755 "$SGLOGIN_SESSIOND_FIXTURE_DIR/manager" "$stage/libexec/user-service-manager"
+        launcher=(--overlay-src "$stage/libexec" --overlay-src /usr/libexec --ro-overlay /usr/libexec)
+    fi
     for command in login ssh sshd ssh-keygen ip; do
         command -v "$command" >/dev/null || { echo "SKIP: $command is required for frontend probes" >&2; return 77; }
     done
@@ -215,7 +220,7 @@ pam() {
             'session include fixture' > "$fixture_pam/$service"
     done
     printf '%s\n' /fixture-shell/login-shell > "$stage/shells"
-    run --ro-bind "$SGLOGIN_SESSIOND_FIXTURE_DIR" /sessiond-fixture \
+    run "${launcher[@]}" --ro-bind "$SGLOGIN_SESSIOND_FIXTURE_DIR" /sessiond-fixture \
         --ro-bind "$fixture_pam" /etc/pam.d --ro-bind "$stage/probe" /probe \
         --perms 0755 --dir /fixture-shell --ro-bind "$stage/fixture-login-shell" /fixture-shell/login-shell \
         --ro-bind "$stage/shells" /etc/shells \

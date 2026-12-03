@@ -60,7 +60,11 @@ with stock Artix `pam_limits` and `pam_motd`. The launcher is a foreground
 fixture. It tests a supplied greetd-style class and opens classless sessions
 using stock `login` on a private PTY and stock OpenSSH on private loopback. Its
 PAM files, accounts, limits, banner and test keys are disposable; this does
-not change host PAM or exercise a physical VT or greeter.
+not change host PAM or exercise a physical VT or greeter. For final package
+validation, set `SGLOGIN_SESSIOND_PACKAGE` to the absolute sessiond package
+archive when preparing the fixture. The runner then tests its extracted
+binaries/modules and substitutes only the fixture manager at the installed
+manager path inside the namespace.
 
 To test the stock zram utility without touching a host block device, give the
 runner a readable boot kernel matching the local module tree and a staged
