@@ -33,6 +33,8 @@ def main():
     require_fixture()
     assert os.path.ismount(PAM) and os.path.ismount('/run')
     assert not Path('/run/dbus/system_bus_socket').exists()
+    if (NATIVE / 'packaged-launcher').exists():
+        assert Path('/usr/libexec/user-service-manager').read_bytes() == (NATIVE / 'manager').read_bytes()
     WORK.mkdir(mode=0o755)
     (WORK / 'empty').mkdir()
     (WORK / 'limits').write_text('tester hard maxlogins 4\n')

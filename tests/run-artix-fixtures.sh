@@ -196,7 +196,7 @@ pam() {
     local launcher=()
     if [[ -f $SGLOGIN_SESSIOND_FIXTURE_DIR/packaged-launcher ]]; then
         install -Dm755 "$SGLOGIN_SESSIOND_FIXTURE_DIR/manager" "$stage/libexec/user-service-manager"
-        launcher=(--overlay-src "$stage/libexec" --overlay-src /usr/libexec --ro-overlay /usr/libexec)
+        launcher=(--overlay-src /usr/libexec --overlay-src "$stage/libexec" --ro-overlay /usr/libexec)
     fi
     for command in login ssh sshd ssh-keygen ip; do
         command -v "$command" >/dev/null || { echo "SKIP: $command is required for frontend probes" >&2; return 77; }
