@@ -53,7 +53,11 @@ and clients; no installation is needed.
 It delays the real recording `seat-powerd` service (which must support
 `--ready-fd`), verifies login1 and stock NetworkManager have not started,
 then lets s6 start them and verifies NetworkManager's first sleep inhibitor
-succeeds without a retry. It does not start or stop host services.
+succeeds without a retry. `networkmanager-dinit-startup` performs the same
+check with dinit and an explicit NetworkManager dependency on `logind`.
+Set `SGLOGIN_DINIT_TOOLS` to the absolute directory containing `dinit` and
+`dinitctl` from the extracted Artix `dinit-base` package. Neither mode starts
+or stops host services.
 
 For the native PAM integration, pass a pinned sessiond checkout explicitly:
 

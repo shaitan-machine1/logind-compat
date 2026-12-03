@@ -5,11 +5,11 @@ cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 repo=$PWD
 
 usage() {
-    echo 'usage: run-artix-fixtures.sh fetch|base|pam|private|polkit|networkmanager|networkmanager-startup|upower|desktop|all [absolute archive cache]' >&2
+    echo 'usage: run-artix-fixtures.sh fetch|base|pam|private|polkit|networkmanager|networkmanager-startup|networkmanager-dinit-startup|upower|desktop|all [absolute archive cache]' >&2
     exit 2
 }
 mode=${1:-}
-case "$mode" in fetch|base|pam|private|polkit|networkmanager|networkmanager-startup|upower|desktop|all) ;; *) usage ;; esac
+case "$mode" in fetch|base|pam|private|polkit|networkmanager|networkmanager-startup|networkmanager-dinit-startup|upower|desktop|all) ;; *) usage ;; esac
 (( $# <= 2 )) || usage
 cache=${2:-${XDG_CACHE_HOME:-$HOME/.cache}/sglogin-artix-fixtures}
 [[ $cache == /* ]] || usage
@@ -240,19 +240,30 @@ polkit() {
         --setenv LD_LIBRARY_PATH "$loader" /usr/bin/python /test.py /polkitd /facts
 }
 networkmanager() {
+    local extra=()
     if [[ ${1:-default} == s6-startup ]]; then
         for command in s6-rc-compile s6-rc-init s6-rc s6-svscan s6-svscanctl; do
             command -v "$command" >/dev/null || { echo "SKIP: missing $command" >&2; return 77; }
         done
+    elif [[ ${1:-default} == dinit-startup ]]; then
+        local tools=${SGLOGIN_DINIT_TOOLS-}
+        if [[ $tools != /* || ! -x $tools/dinit || ! -x $tools/dinitctl ]]; then
+            echo 'SKIP: set SGLOGIN_DINIT_TOOLS to an absolute directory with dinit and dinitctl' >&2
+            return 77
+        fi
+        extra=(--ro-bind "$tools" /dinit-tools)
     fi
     extract networkmanager
     extract libnm
-    run --ro-bind "$stage/networkmanager/usr/bin/NetworkManager" /nm \
+    run "${extra[@]}" --ro-bind "$stage/networkmanager/usr/bin/NetworkManager" /nm \
         --ro-bind "$stage/libnm/usr/lib" /libnm --ro-bind "$repo/$fixtures/stock-networkmanager.py" /test.py \
         --setenv LD_LIBRARY_PATH "$loader:/libnm" /usr/bin/python /test.py /nm /compat /native /facts "${1:-default}"
 }
 networkmanager-startup() {
     networkmanager s6-startup
+}
+networkmanager-dinit-startup() {
+    networkmanager dinit-startup
 }
 upower() {
     extract upower

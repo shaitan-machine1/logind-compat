@@ -30,6 +30,71 @@ def wait(test, message, timeout=8):
     raise AssertionError(message)
 
 
+def inhibit_check(root, bus, label, started, release, transition):
+    wait(started.exists, f'{label} did not start the power daemon service')
+    until = time.monotonic() + .35
+    while time.monotonic() < until:
+        assert not bus.name_has_owner(LOGIN) and not bus.name_has_owner(NM)
+        assert not (root / 'nm.log').exists(), 'NetworkManager started before power readiness'
+        assert transition.poll() is None
+        time.sleep(.02)
+    release.touch()
+    assert transition.wait(timeout=7) == 0
+    assert bus.name_has_owner(LOGIN)
+    wait(lambda: bus.name_has_owner(NM), 'NetworkManager did not start after power readiness')
+    system_name = 'org.SGLogin.SeatPowerd.System'
+    assert bus.get_name_owner('org.SGLogin.SeatPowerd') == bus.get_name_owner(system_name)
+    power = bus.get_object(system_name, '/org/SGLogin/SeatPowerd/System', introspect=False)
+    system = dbus.Interface(power, system_name)
+    wait(lambda: any(tuple(row) == ('sleep', 'NetworkManager',
+                                    'NetworkManager needs to turn off networks', 'delay')
+                     for row in system.ListInhibitors()), 'first NetworkManager inhibitor missing')
+    text = (root / 'nm.log').read_text()
+    assert text.count('inhibit: taking sleep inhibitor') == 1 and 'inhibit: failed' not in text
+    assert not (root / 'effects').exists(), 'unexpected power effect'
+    print(f'{label} held login1 and stock NetworkManager until native power was ready; first inhibitor succeeded')
+
+
+def delayed_power_command(root, native, started, release):
+    args = [native, '--bus-address', os.environ['DBUS_SYSTEM_BUS_ADDRESS'],
+            '--control-socket', str(root / 'power.sock'), '--fixture', str(root), '--ready-fd', '3']
+    return (f'touch {shlex.quote(str(started))}\n'
+            f'while [ ! -f {shlex.quote(str(release))} ]; do sleep .02; done\n'
+            'exec ' + shlex.join(args) + '\n')
+
+
+def nm_command(root, networkmanager):
+    return [networkmanager, '--debug', '--log-level=TRACE', '--log-domains=ALL',
+            '--config=' + str(root / 'nm.conf'), '--pid-file=' + str(root / 'nm.pid')]
+
+
+def check_dinit_startup(root, spawn, bus, networkmanager, compat, native):
+    src = root / 'sv'
+    src.mkdir()
+    started, release = root / 'starting-powerd', root / 'release-powerd'
+    power = root / 'run-powerd'
+    power.write_text('#!/bin/sh\nset -eu\n' + delayed_power_command(root, native, started, release))
+    power.chmod(0o755)
+    (src / 'seat-powerd').write_text(f'type = process\ncommand = {power}\n'
+                                   'ready-notification = pipefd:3\nstart-timeout = 5\n')
+    (src / 'logind-compat').write_text(f'type = process\ncommand = {compat} --ready-fd 3\n'
+                                      'depends-on = seat-powerd\nready-notification = pipefd:3\n')
+    (src / 'logind').write_text('type = internal\ndepends-on = logind-compat\n')
+    (src / 'NetworkManager').write_text('type = process\ncommand = ' + ' '.join(nm_command(root, networkmanager))
+                                       + f'\ndepends-on = logind\nlogfile = {root / "nm.log"}\n')
+    (src / 'boot').write_text('type = internal\n')
+    socket = root / 'control'
+    dinit = spawn('/dinit-tools/dinit', '--user', '-p', socket, '-d', src)
+    wait(socket.exists, 'private dinit supervisor did not start')
+    ctl = ['/dinit-tools/dinitctl', '--user', '-p', socket]
+    try:
+        transition = spawn(*ctl, 'start', 'NetworkManager')
+        inhibit_check(root, bus, 'dinit', started, release, transition)
+    finally:
+        subprocess.run([*ctl, 'shutdown'], check=True, timeout=5)
+        dinit.wait(timeout=5)
+
+
 def check_startup(root, spawn, bus, networkmanager, compat, native):
     """Exercise real s6 notifications with a deliberately late power daemon."""
     scan = root / 'scan'
@@ -38,13 +103,8 @@ def check_startup(root, spawn, bus, networkmanager, compat, native):
     live = root / 'live'
     compiled = root / 'compiled'
     started, release = root / 'starting-powerd', root / 'release-powerd'
-    power_path = root / 'power.sock'
-    power_args = [native, '--bus-address', os.environ['DBUS_SYSTEM_BUS_ADDRESS'],
-                  '--control-socket', str(power_path), '--fixture', str(root), '--ready-fd', '3']
-    nm_args = [networkmanager, '--debug', '--log-level=TRACE', '--log-domains=ALL',
-               '--config=' + str(root / 'nm.conf'), '--pid-file=' + str(root / 'nm.pid')]
 
-    def service(name, args, after=None, ready=False, setup=''):
+    def service(name, command, after=None, ready=False):
         path = src / name
         path.mkdir(parents=True)
         (path / 'type').write_text('longrun\n')
@@ -55,43 +115,21 @@ def check_startup(root, spawn, bus, networkmanager, compat, native):
             (path / 'dependencies.d').mkdir()
             (path / 'dependencies.d' / after).touch()
         run = path / 'run'
-        run.write_text('#!/bin/sh\nset -eu\n' + setup + 'exec ' + shlex.join(args) + '\n')
+        run.write_text('#!/bin/sh\nset -eu\n' + command)
         run.chmod(0o755)
 
-    service('seat-powerd', power_args, ready=True,
-            setup=f'touch {shlex.quote(str(started))}\n'
-                  f'while [ ! -f {shlex.quote(str(release))} ]; do sleep .02; done\n')
-    service('logind-compat', [compat, '--ready-fd', '3'], after='seat-powerd', ready=True)
-    service('NetworkManager', nm_args, after='logind-compat',
-            setup=f'exec >{shlex.quote(str(root / "nm.log"))} 2>&1\n')
+    service('seat-powerd', delayed_power_command(root, native, started, release), ready=True)
+    service('logind-compat', 'exec ' + shlex.join([compat, '--ready-fd', '3']) + '\n',
+            after='seat-powerd', ready=True)
+    service('NetworkManager', f'exec >{shlex.quote(str(root / "nm.log"))} 2>&1\n'
+            'exec ' + shlex.join(nm_command(root, networkmanager)) + '\n', after='logind-compat')
     subprocess.run(['s6-rc-compile', compiled, src], check=True, timeout=5)
     spawn('s6-svscan', scan)
     wait(lambda: (scan / '.s6-svscan/control').exists(), 'private s6 supervisor did not start')
     subprocess.run(['s6-rc-init', '-c', compiled, '-l', live, scan], check=True, timeout=5)
     try:
         transition = spawn('s6-rc', '-l', live, '-t', '6000', '-u', 'change', 'NetworkManager')
-        wait(started.exists, 's6 did not start the power daemon service')
-        until = time.monotonic() + .35
-        while time.monotonic() < until:
-            assert not bus.name_has_owner(LOGIN) and not bus.name_has_owner(NM)
-            assert not (root / 'nm.log').exists(), 'NetworkManager started before power readiness'
-            assert transition.poll() is None
-            time.sleep(.02)
-        release.touch()
-        assert transition.wait(timeout=7) == 0
-        assert bus.name_has_owner(LOGIN)
-        wait(lambda: bus.name_has_owner(NM), 'NetworkManager did not start after power readiness')
-        system_name = 'org.SGLogin.SeatPowerd.System'
-        assert bus.get_name_owner('org.SGLogin.SeatPowerd') == bus.get_name_owner(system_name)
-        power = bus.get_object(system_name, '/org/SGLogin/SeatPowerd/System', introspect=False)
-        system = dbus.Interface(power, system_name)
-        wait(lambda: any(tuple(row) == ('sleep', 'NetworkManager',
-                                        'NetworkManager needs to turn off networks', 'delay')
-                         for row in system.ListInhibitors()), 'first NetworkManager inhibitor missing')
-        text = (root / 'nm.log').read_text()
-        assert text.count('inhibit: taking sleep inhibitor') == 1 and 'inhibit: failed' not in text
-        assert not (root / 'effects').exists(), 'unexpected power effect'
-        print('s6 held login1 and stock NetworkManager until native power was ready; first inhibitor succeeded')
+        inhibit_check(root, bus, 's6', started, release, transition)
     finally:
         subprocess.run(['s6-rc', '-l', live, '-t', '3000', '-da', 'change'], check=True, timeout=5)
         subprocess.run(['s6-svscanctl', '-t', scan], check=True, timeout=5)
@@ -132,6 +170,9 @@ def main(networkmanager, compat, native, facts, mode='default'):
             spawn(facts, 'effective')
             if mode == 's6-startup':
                 check_startup(root, spawn, bus, networkmanager, compat, native)
+                return
+            if mode == 'dinit-startup':
+                check_dinit_startup(root, spawn, bus, networkmanager, compat, native)
                 return
             assert mode == 'default'
             spawn(native, '--bus-address', address, '--control-socket', str(root / 'power.sock'),
