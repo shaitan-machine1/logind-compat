@@ -34,6 +34,7 @@ tests/run-artix-fixtures.sh base "$CACHE"  # On Artix with stock D-Bus and stock
 tests/run-artix-fixtures.sh private "$CACHE"
 tests/run-artix-fixtures.sh polkit "$CACHE"
 tests/run-artix-fixtures.sh networkmanager "$CACHE"
+tests/run-artix-fixtures.sh networkmanager-startup "$CACHE"  # Requires s6 and s6-rc
 tests/run-artix-fixtures.sh upower "$CACHE"
 ```
 
@@ -47,6 +48,12 @@ containing `systemd/sd-bus.h`), `SGLOGIN_COMPATD`, `SGLOGIN_LOGINCTL`, and
 `SGLOGIN_FACTS_FIXTURE`. A caller-supplied `SGLOGIN_FIXTURE_DEPS` can point at
 the `usr` subtree of extracted, matching distro dependencies for Python, GI
 and clients; no installation is needed.
+
+`networkmanager-startup` uses a disposable s6 supervisor and private bus.
+It delays the real recording `seat-powerd` service (which must support
+`--ready-fd`), verifies login1 and stock NetworkManager have not started,
+then lets s6 start them and verifies NetworkManager's first sleep inhibitor
+succeeds without a retry. It does not start or stop host services.
 
 For the native PAM integration, pass a pinned sessiond checkout explicitly:
 
