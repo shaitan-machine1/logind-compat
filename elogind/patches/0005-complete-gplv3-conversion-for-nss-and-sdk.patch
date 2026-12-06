@@ -1,0 +1,1997 @@
+Apply GPLv3 to the pinned copy of the LGPL inputs used by NSS and the SDK.
+
+The NSS DSO links upstream archives as well as its own source files. Cover
+the complete compiled input set of those archives. Also update the license
+prose left by the SPDX-only conversion, including in the installed headers.
+This patch changes license references only.
+
+diff --git a/src/basic/dlfcn-util.h b/src/basic/dlfcn-util.h
+--- a/src/basic/dlfcn-util.h
++++ b/src/basic/dlfcn-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <dlfcn.h>
+diff --git a/src/basic/dns-def.h b/src/basic/dns-def.h
+--- a/src/basic/dns-def.h
++++ b/src/basic/dns-def.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ /* Length of a single label, with all escaping removed, excluding any trailing dot or NUL byte */
+diff --git a/src/basic/missing_stdlib.h b/src/basic/missing_stdlib.h
+--- a/src/basic/missing_stdlib.h
++++ b/src/basic/missing_stdlib.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdlib.h>
+diff --git a/src/basic/musl_missing.c b/src/basic/musl_missing.c
+--- a/src/basic/musl_missing.c
++++ b/src/basic/musl_missing.c
+@@ -5,16 +5,15 @@
+   Copyright 2017 Sven Eden
+ 
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   elogind is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <http://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/basic/nss-util.h b/src/basic/nss-util.h
+--- a/src/basic/nss-util.h
++++ b/src/basic/nss-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <grp.h>
+diff --git a/src/basic/pthread-util.h b/src/basic/pthread-util.h
+--- a/src/basic/pthread-util.h
++++ b/src/basic/pthread-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <pthread.h>
+diff --git a/src/basic/raw-reboot.h b/src/basic/raw-reboot.h
+--- a/src/basic/raw-reboot.h
++++ b/src/basic/raw-reboot.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <linux/reboot.h>
+diff --git a/src/fundamental/efi-fundamental.h b/src/fundamental/efi-fundamental.h
+--- a/src/fundamental/efi-fundamental.h
++++ b/src/fundamental/efi-fundamental.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #if !SD_BOOT
+diff --git a/src/fundamental/sha256-fundamental.c b/src/fundamental/sha256-fundamental.c
+--- a/src/fundamental/sha256-fundamental.c
++++ b/src/fundamental/sha256-fundamental.c
+@@ -8,16 +8,15 @@
+    This file is part of the GNU C Library.
+ 
+    The GNU C Library is free software; you can redistribute it and/or
+-   modify it under the terms of the GNU Lesser General Public
+-   License as published by the Free Software Foundation; either
+-   version 2.1 of the License, or (at your option) any later version.
++   modify it under the terms of the GNU General Public
++   License as published by the Free Software Foundation; version 3 of the License.
+ 
+    The GNU C Library is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+-   Lesser General Public License for more details.
+-
+-   You should have received a copy of the GNU Lesser General Public
++   General Public License for more details.
++
++   You should have received a copy of the GNU General Public
+    License along with the GNU C Library; if not, see
+    <https://www.gnu.org/licenses/>.  */
+ 
+diff --git a/src/fundamental/uki.h b/src/fundamental/uki.h
+--- a/src/fundamental/uki.h
++++ b/src/fundamental/uki.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "macro-fundamental.h"
+diff --git a/src/login/logind-action.h b/src/login/logind-action.h
+--- a/src/login/logind-action.h
++++ b/src/login/logind-action.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "conf-parser.h"
+diff --git a/src/login/logind-button.h b/src/login/logind-button.h
+--- a/src/login/logind-button.h
++++ b/src/login/logind-button.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ typedef struct Button Button;
+diff --git a/src/login/logind-device.h b/src/login/logind-device.h
+--- a/src/login/logind-device.h
++++ b/src/login/logind-device.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ typedef struct Device Device;
+diff --git a/src/login/logind-inhibit.h b/src/login/logind-inhibit.h
+--- a/src/login/logind-inhibit.h
++++ b/src/login/logind-inhibit.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "pidref.h"
+diff --git a/src/login/logind-seat.h b/src/login/logind-seat.h
+--- a/src/login/logind-seat.h
++++ b/src/login/logind-seat.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ typedef struct Seat Seat;
+diff --git a/src/login/logind-session-device.h b/src/login/logind-session-device.h
+--- a/src/login/logind-session-device.h
++++ b/src/login/logind-session-device.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ typedef enum DeviceType DeviceType;
+diff --git a/src/login/logind-session.h b/src/login/logind-session.h
+--- a/src/login/logind-session.h
++++ b/src/login/logind-session.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ typedef struct Session Session;
+diff --git a/src/login/logind-user.h b/src/login/logind-user.h
+--- a/src/login/logind-user.h
++++ b/src/login/logind-user.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ typedef struct User User;
+diff --git a/src/login/logind.h b/src/login/logind.h
+--- a/src/login/logind.h
++++ b/src/login/logind.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/nss-elogind/nss-elogind.c b/src/nss-elogind/nss-elogind.c
+--- a/src/nss-elogind/nss-elogind.c
++++ b/src/nss-elogind/nss-elogind.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <nss.h>
+ #include <pthread.h>
+diff --git a/src/nss-elogind/nss-elogind.h b/src/nss-elogind/nss-elogind.h
+--- a/src/nss-elogind/nss-elogind.h
++++ b/src/nss-elogind/nss-elogind.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/nss-elogind/nss-elogind.sym b/src/nss-elogind/nss-elogind.sym
+--- a/src/nss-elogind/nss-elogind.sym
++++ b/src/nss-elogind/nss-elogind.sym
+@@ -1,10 +1,9 @@
+ /***
+-  SPDX-License-Identifier: LGPL-2.1-or-later
++  SPDX-License-Identifier: GPL-3.0-only
+ 
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ ***/
+ 
+ {
+diff --git a/src/nss-elogind/userdb-glue.c b/src/nss-elogind/userdb-glue.c
+--- a/src/nss-elogind/userdb-glue.c
++++ b/src/nss-elogind/userdb-glue.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "env-util.h"
+ #include "fd-util.h"
+diff --git a/src/nss-elogind/userdb-glue.h b/src/nss-elogind/userdb-glue.h
+--- a/src/nss-elogind/userdb-glue.h
++++ b/src/nss-elogind/userdb-glue.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <nss.h>
+diff --git a/src/shared/acl-util.c b/src/shared/acl-util.c
+--- a/src/shared/acl-util.c
++++ b/src/shared/acl-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stdbool.h>
+diff --git a/src/shared/acl-util.h b/src/shared/acl-util.h
+--- a/src/shared/acl-util.h
++++ b/src/shared/acl-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <errno.h>
+diff --git a/src/shared/async.c b/src/shared/async.c
+--- a/src/shared/async.c
++++ b/src/shared/async.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stddef.h>
+diff --git a/src/shared/async.h b/src/shared/async.h
+--- a/src/shared/async.h
++++ b/src/shared/async.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <sys/types.h>
+diff --git a/src/shared/battery-util.c b/src/shared/battery-util.c
+--- a/src/shared/battery-util.c
++++ b/src/shared/battery-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "sd-device.h"
+ 
+diff --git a/src/shared/battery-util.h b/src/shared/battery-util.h
+--- a/src/shared/battery-util.h
++++ b/src/shared/battery-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-device.h"
+diff --git a/src/shared/blockdev-util.c b/src/shared/blockdev-util.c
+--- a/src/shared/blockdev-util.c
++++ b/src/shared/blockdev-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ //#include <linux/blkpg.h>
+ #include <sys/file.h>
+diff --git a/src/shared/blockdev-util.h b/src/shared/blockdev-util.h
+--- a/src/shared/blockdev-util.h
++++ b/src/shared/blockdev-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <sys/types.h>
+diff --git a/src/shared/bootspec.c b/src/shared/bootspec.c
+--- a/src/shared/bootspec.c
++++ b/src/shared/bootspec.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <unistd.h>
+ 
+diff --git a/src/shared/bootspec.h b/src/shared/bootspec.h
+--- a/src/shared/bootspec.h
++++ b/src/shared/bootspec.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #pragma once
+ 
+diff --git a/src/shared/btrfs-util.c b/src/shared/btrfs-util.c
+--- a/src/shared/btrfs-util.c
++++ b/src/shared/btrfs-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+diff --git a/src/shared/btrfs-util.h b/src/shared/btrfs-util.h
+--- a/src/shared/btrfs-util.h
++++ b/src/shared/btrfs-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/bus-get-properties.c b/src/shared/bus-get-properties.c
+--- a/src/shared/bus-get-properties.c
++++ b/src/shared/bus-get-properties.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "bus-get-properties.h"
+ #include "rlimit-util.h"
+diff --git a/src/shared/bus-get-properties.h b/src/shared/bus-get-properties.h
+--- a/src/shared/bus-get-properties.h
++++ b/src/shared/bus-get-properties.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-bus.h"
+diff --git a/src/shared/bus-locator.c b/src/shared/bus-locator.c
+--- a/src/shared/bus-locator.c
++++ b/src/shared/bus-locator.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "bus-locator.h"
+ #include "macro.h"
+diff --git a/src/shared/bus-locator.h b/src/shared/bus-locator.h
+--- a/src/shared/bus-locator.h
++++ b/src/shared/bus-locator.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-bus.h"
+diff --git a/src/shared/bus-log-control-api.c b/src/shared/bus-log-control-api.c
+--- a/src/shared/bus-log-control-api.c
++++ b/src/shared/bus-log-control-api.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "alloc-util.h"
+ #include "bus-get-properties.h"
+diff --git a/src/shared/bus-log-control-api.h b/src/shared/bus-log-control-api.h
+--- a/src/shared/bus-log-control-api.h
++++ b/src/shared/bus-log-control-api.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-bus.h"
+diff --git a/src/shared/bus-map-properties.c b/src/shared/bus-map-properties.c
+--- a/src/shared/bus-map-properties.c
++++ b/src/shared/bus-map-properties.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "bus-map-properties.h"
+ #include "alloc-util.h"
+diff --git a/src/shared/bus-map-properties.h b/src/shared/bus-map-properties.h
+--- a/src/shared/bus-map-properties.h
++++ b/src/shared/bus-map-properties.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-bus.h"
+diff --git a/src/shared/bus-object.c b/src/shared/bus-object.c
+--- a/src/shared/bus-object.c
++++ b/src/shared/bus-object.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "bus-introspect.h"
+ #include "bus-object.h"
+diff --git a/src/shared/bus-object.h b/src/shared/bus-object.h
+--- a/src/shared/bus-object.h
++++ b/src/shared/bus-object.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/bus-polkit.c b/src/shared/bus-polkit.c
+--- a/src/shared/bus-polkit.c
++++ b/src/shared/bus-polkit.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "bus-internal.h"
+ #include "bus-message.h"
+diff --git a/src/shared/bus-polkit.h b/src/shared/bus-polkit.h
+--- a/src/shared/bus-polkit.h
++++ b/src/shared/bus-polkit.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-bus.h"
+diff --git a/src/shared/bus-print-properties.c b/src/shared/bus-print-properties.c
+--- a/src/shared/bus-print-properties.c
++++ b/src/shared/bus-print-properties.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "bus-print-properties.h"
+ #include "cap-list.h"
+diff --git a/src/shared/bus-print-properties.h b/src/shared/bus-print-properties.h
+--- a/src/shared/bus-print-properties.h
++++ b/src/shared/bus-print-properties.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/bus-util.c b/src/shared/bus-util.c
+--- a/src/shared/bus-util.c
++++ b/src/shared/bus-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+diff --git a/src/shared/bus-util.h b/src/shared/bus-util.h
+--- a/src/shared/bus-util.h
++++ b/src/shared/bus-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/calendarspec.c b/src/shared/calendarspec.c
+--- a/src/shared/calendarspec.c
++++ b/src/shared/calendarspec.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <ctype.h>
+ #include <errno.h>
+diff --git a/src/shared/calendarspec.h b/src/shared/calendarspec.h
+--- a/src/shared/calendarspec.h
++++ b/src/shared/calendarspec.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ /* A structure for specifying (possibly repetitive) points in calendar
+diff --git a/src/shared/capsule-util.c b/src/shared/capsule-util.c
+--- a/src/shared/capsule-util.c
++++ b/src/shared/capsule-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "capsule-util.h"
+ #include "path-util.h"
+diff --git a/src/shared/capsule-util.h b/src/shared/capsule-util.h
+--- a/src/shared/capsule-util.h
++++ b/src/shared/capsule-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ int capsule_name_is_valid(const char *name);
+diff --git a/src/shared/cgroup-setup.c b/src/shared/cgroup-setup.c
+--- a/src/shared/cgroup-setup.c
++++ b/src/shared/cgroup-setup.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <unistd.h>
+ 
+diff --git a/src/shared/cgroup-setup.h b/src/shared/cgroup-setup.h
+--- a/src/shared/cgroup-setup.h
++++ b/src/shared/cgroup-setup.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/clean-ipc.c b/src/shared/clean-ipc.c
+--- a/src/shared/clean-ipc.c
++++ b/src/shared/clean-ipc.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+diff --git a/src/shared/clean-ipc.h b/src/shared/clean-ipc.h
+--- a/src/shared/clean-ipc.h
++++ b/src/shared/clean-ipc.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <sys/types.h>
+diff --git a/src/shared/color-util.c b/src/shared/color-util.c
+--- a/src/shared/color-util.c
++++ b/src/shared/color-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <math.h>
+ 
+diff --git a/src/shared/color-util.h b/src/shared/color-util.h
+--- a/src/shared/color-util.h
++++ b/src/shared/color-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <inttypes.h>
+diff --git a/src/shared/common-signal.c b/src/shared/common-signal.c
+--- a/src/shared/common-signal.c
++++ b/src/shared/common-signal.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "common-signal.h"
+ #include "fd-util.h"
+diff --git a/src/shared/common-signal.h b/src/shared/common-signal.h
+--- a/src/shared/common-signal.h
++++ b/src/shared/common-signal.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <syslog.h>
+diff --git a/src/shared/conf-parser.c b/src/shared/conf-parser.c
+--- a/src/shared/conf-parser.c
++++ b/src/shared/conf-parser.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ //#include <limits.h>
+diff --git a/src/shared/conf-parser.h b/src/shared/conf-parser.h
+--- a/src/shared/conf-parser.h
++++ b/src/shared/conf-parser.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <errno.h>
+diff --git a/src/shared/copy.c b/src/shared/copy.c
+--- a/src/shared/copy.c
++++ b/src/shared/copy.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ //#include <errno.h>
+ //#include <fcntl.h>
+diff --git a/src/shared/copy.h b/src/shared/copy.h
+--- a/src/shared/copy.h
++++ b/src/shared/copy.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <fcntl.h>
+diff --git a/src/shared/creds-util.c b/src/shared/creds-util.c
+--- a/src/shared/creds-util.c
++++ b/src/shared/creds-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <sys/file.h>
+ 
+diff --git a/src/shared/creds-util.h b/src/shared/creds-util.h
+--- a/src/shared/creds-util.h
++++ b/src/shared/creds-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <inttypes.h>
+diff --git a/src/shared/daemon-util.c b/src/shared/daemon-util.c
+--- a/src/shared/daemon-util.c
++++ b/src/shared/daemon-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "daemon-util.h"
+ #include "fd-util.h"
+diff --git a/src/shared/daemon-util.h b/src/shared/daemon-util.h
+--- a/src/shared/daemon-util.h
++++ b/src/shared/daemon-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/data-fd-util.c b/src/shared/data-fd-util.c
+--- a/src/shared/data-fd-util.c
++++ b/src/shared/data-fd-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <fcntl.h>
+ #include <sys/stat.h>
+diff --git a/src/shared/data-fd-util.h b/src/shared/data-fd-util.h
+--- a/src/shared/data-fd-util.h
++++ b/src/shared/data-fd-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stddef.h>
+diff --git a/src/shared/devnode-acl.c b/src/shared/devnode-acl.c
+--- a/src/shared/devnode-acl.c
++++ b/src/shared/devnode-acl.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ 
+diff --git a/src/shared/devnode-acl.h b/src/shared/devnode-acl.h
+--- a/src/shared/devnode-acl.h
++++ b/src/shared/devnode-acl.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/dns-domain.c b/src/shared/dns-domain.c
+--- a/src/shared/dns-domain.c
++++ b/src/shared/dns-domain.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ //#include <endian.h>
+ //#include <netinet/in.h>
+diff --git a/src/shared/dns-domain.h b/src/shared/dns-domain.h
+--- a/src/shared/dns-domain.h
++++ b/src/shared/dns-domain.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <errno.h>
+diff --git a/src/shared/efi-api.c b/src/shared/efi-api.c
+--- a/src/shared/efi-api.c
++++ b/src/shared/efi-api.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <unistd.h>
+ 
+diff --git a/src/shared/efi-api.h b/src/shared/efi-api.h
+--- a/src/shared/efi-api.h
++++ b/src/shared/efi-api.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "efivars-fundamental.h"
+diff --git a/src/shared/efi-loader.c b/src/shared/efi-loader.c
+--- a/src/shared/efi-loader.c
++++ b/src/shared/efi-loader.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "alloc-util.h"
+ #include "efi-api.h"
+diff --git a/src/shared/efi-loader.h b/src/shared/efi-loader.h
+--- a/src/shared/efi-loader.h
++++ b/src/shared/efi-loader.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <sys/stat.h>
+diff --git a/src/shared/enable-mempool.c b/src/shared/enable-mempool.c
+--- a/src/shared/enable-mempool.c
++++ b/src/shared/enable-mempool.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <stdbool.h>
+ 
+diff --git a/src/shared/exec-elogind.c b/src/shared/exec-elogind.c
+--- a/src/shared/exec-elogind.c
++++ b/src/shared/exec-elogind.c
+@@ -1,19 +1,19 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
+ /***
+   This file is part of elogind.
+ 
+   Copyright 2017 Sven Eden
+ 
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   elogind is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <http://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/shared/exec-elogind.h b/src/shared/exec-elogind.h
+--- a/src/shared/exec-elogind.h
++++ b/src/shared/exec-elogind.h
+@@ -1,3 +1,4 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ #ifndef ELOGIND_SRC_BASIC_EXEC_ELOGIND_H_INCLUDED
+ #define ELOGIND_SRC_BASIC_EXEC_ELOGIND_H_INCLUDED
+@@ -8,16 +9,15 @@
+   Copyright 2017 Sven Eden
+ 
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   elogind is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <http://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/shared/exec-util.c b/src/shared/exec-util.c
+--- a/src/shared/exec-util.c
++++ b/src/shared/exec-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <dirent.h>
+ #include <errno.h>
+diff --git a/src/shared/exec-util.h b/src/shared/exec-util.h
+--- a/src/shared/exec-util.h
++++ b/src/shared/exec-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/fdset.c b/src/shared/fdset.c
+--- a/src/shared/fdset.c
++++ b/src/shared/fdset.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+diff --git a/src/shared/fdset.h b/src/shared/fdset.h
+--- a/src/shared/fdset.h
++++ b/src/shared/fdset.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/find-esp.c b/src/shared/find-esp.c
+--- a/src/shared/find-esp.c
++++ b/src/shared/find-esp.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <linux/magic.h>
+ #include <sys/vfs.h>
+diff --git a/src/shared/find-esp.h b/src/shared/find-esp.h
+--- a/src/shared/find-esp.h
++++ b/src/shared/find-esp.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #pragma once
+ 
+diff --git a/src/shared/format-table.c b/src/shared/format-table.c
+--- a/src/shared/format-table.c
++++ b/src/shared/format-table.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <ctype.h>
+ //#include <net/if.h>
+diff --git a/src/shared/format-table.h b/src/shared/format-table.h
+--- a/src/shared/format-table.h
++++ b/src/shared/format-table.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/group-record.c b/src/shared/group-record.c
+--- a/src/shared/group-record.c
++++ b/src/shared/group-record.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "group-record.h"
+ #include "json-util.h"
+diff --git a/src/shared/group-record.h b/src/shared/group-record.h
+--- a/src/shared/group-record.h
++++ b/src/shared/group-record.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-json.h"
+diff --git a/src/shared/hibernate-util.c b/src/shared/hibernate-util.c
+--- a/src/shared/hibernate-util.c
++++ b/src/shared/hibernate-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ /***
+   Copyright © 2018 Dell Inc.
+ ***/
+diff --git a/src/shared/hibernate-util.h b/src/shared/hibernate-util.h
+--- a/src/shared/hibernate-util.h
++++ b/src/shared/hibernate-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <linux/fiemap.h>
+diff --git a/src/shared/label-util.c b/src/shared/label-util.c
+--- a/src/shared/label-util.c
++++ b/src/shared/label-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <sys/stat.h>
+diff --git a/src/shared/label-util.h b/src/shared/label-util.h
+--- a/src/shared/label-util.h
++++ b/src/shared/label-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <fcntl.h>
+diff --git a/src/shared/libcrypt-util.c b/src/shared/libcrypt-util.c
+--- a/src/shared/libcrypt-util.c
++++ b/src/shared/libcrypt-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #if HAVE_CRYPT_H
+ /* libxcrypt is a replacement for glibc's libcrypt, and libcrypt might be
+diff --git a/src/shared/libcrypt-util.h b/src/shared/libcrypt-util.h
+--- a/src/shared/libcrypt-util.h
++++ b/src/shared/libcrypt-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/libmount-util.c b/src/shared/libmount-util.c
+--- a/src/shared/libmount-util.c
++++ b/src/shared/libmount-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <stdio.h>
+ 
+diff --git a/src/shared/libmount-util.h b/src/shared/libmount-util.h
+--- a/src/shared/libmount-util.h
++++ b/src/shared/libmount-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ /* This needs to be after sys/mount.h */
+diff --git a/src/shared/mkdir-label.c b/src/shared/mkdir-label.c
+--- a/src/shared/mkdir-label.c
++++ b/src/shared/mkdir-label.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <sys/stat.h>
+ 
+diff --git a/src/shared/mkdir-label.h b/src/shared/mkdir-label.h
+--- a/src/shared/mkdir-label.h
++++ b/src/shared/mkdir-label.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <fcntl.h>
+diff --git a/src/shared/mount-setup.c b/src/shared/mount-setup.c
+--- a/src/shared/mount-setup.c
++++ b/src/shared/mount-setup.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stdlib.h>
+diff --git a/src/shared/mount-setup.h b/src/shared/mount-setup.h
+--- a/src/shared/mount-setup.h
++++ b/src/shared/mount-setup.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/mount-util.c b/src/shared/mount-util.c
+--- a/src/shared/mount-util.c
++++ b/src/shared/mount-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stdlib.h>
+diff --git a/src/shared/mount-util.h b/src/shared/mount-util.h
+--- a/src/shared/mount-util.h
++++ b/src/shared/mount-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <mntent.h>
+diff --git a/src/shared/nsflags.c b/src/shared/nsflags.c
+--- a/src/shared/nsflags.c
++++ b/src/shared/nsflags.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ 
+diff --git a/src/shared/nsflags.h b/src/shared/nsflags.h
+--- a/src/shared/nsflags.h
++++ b/src/shared/nsflags.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "missing_sched.h"
+diff --git a/src/shared/output-mode.c b/src/shared/output-mode.c
+--- a/src/shared/output-mode.c
++++ b/src/shared/output-mode.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "output-mode.h"
+ #include "string-table.h"
+diff --git a/src/shared/output-mode.h b/src/shared/output-mode.h
+--- a/src/shared/output-mode.h
++++ b/src/shared/output-mode.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-json.h"
+diff --git a/src/shared/pager.c b/src/shared/pager.c
+--- a/src/shared/pager.c
++++ b/src/shared/pager.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stddef.h>
+diff --git a/src/shared/pager.h b/src/shared/pager.h
+--- a/src/shared/pager.h
++++ b/src/shared/pager.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/pam-util.c b/src/shared/pam-util.c
+--- a/src/shared/pam-util.c
++++ b/src/shared/pam-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <security/pam_ext.h>
+ #include <syslog.h>
+diff --git a/src/shared/pam-util.h b/src/shared/pam-util.h
+--- a/src/shared/pam-util.h
++++ b/src/shared/pam-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <security/pam_modules.h>
+diff --git a/src/shared/parse-argument.c b/src/shared/parse-argument.c
+--- a/src/shared/parse-argument.c
++++ b/src/shared/parse-argument.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "format-table.h"
+ #include "parse-argument.h"
+diff --git a/src/shared/parse-argument.h b/src/shared/parse-argument.h
+--- a/src/shared/parse-argument.h
++++ b/src/shared/parse-argument.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/pe-binary.c b/src/shared/pe-binary.c
+--- a/src/shared/pe-binary.c
++++ b/src/shared/pe-binary.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <sys/stat.h>
+ #include <unistd.h>
+diff --git a/src/shared/pe-binary.h b/src/shared/pe-binary.h
+--- a/src/shared/pe-binary.h
++++ b/src/shared/pe-binary.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <sys/types.h>
+diff --git a/src/shared/pkcs11-util.c b/src/shared/pkcs11-util.c
+--- a/src/shared/pkcs11-util.c
++++ b/src/shared/pkcs11-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <fcntl.h>
+ 
+diff --git a/src/shared/pkcs11-util.h b/src/shared/pkcs11-util.h
+--- a/src/shared/pkcs11-util.h
++++ b/src/shared/pkcs11-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #if HAVE_OPENSSL
+diff --git a/src/shared/polkit-agent.c b/src/shared/polkit-agent.c
+--- a/src/shared/polkit-agent.c
++++ b/src/shared/polkit-agent.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <poll.h>
+diff --git a/src/shared/polkit-agent.h b/src/shared/polkit-agent.h
+--- a/src/shared/polkit-agent.h
++++ b/src/shared/polkit-agent.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/pretty-print.c b/src/shared/pretty-print.c
+--- a/src/shared/pretty-print.c
++++ b/src/shared/pretty-print.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <math.h>
+diff --git a/src/shared/pretty-print.h b/src/shared/pretty-print.h
+--- a/src/shared/pretty-print.h
++++ b/src/shared/pretty-print.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "ansi-color.h"
+diff --git a/src/shared/reboot-util.c b/src/shared/reboot-util.c
+--- a/src/shared/reboot-util.c
++++ b/src/shared/reboot-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stdint.h>
+diff --git a/src/shared/reboot-util.h b/src/shared/reboot-util.h
+--- a/src/shared/reboot-util.h
++++ b/src/shared/reboot-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/rm-rf.c b/src/shared/rm-rf.c
+--- a/src/shared/rm-rf.c
++++ b/src/shared/rm-rf.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+diff --git a/src/shared/rm-rf.h b/src/shared/rm-rf.h
+--- a/src/shared/rm-rf.h
++++ b/src/shared/rm-rf.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <fcntl.h>
+diff --git a/src/shared/selinux-util.c b/src/shared/selinux-util.c
+--- a/src/shared/selinux-util.c
++++ b/src/shared/selinux-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+diff --git a/src/shared/selinux-util.h b/src/shared/selinux-util.h
+--- a/src/shared/selinux-util.h
++++ b/src/shared/selinux-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <fcntl.h>
+diff --git a/src/shared/serialize.c b/src/shared/serialize.c
+--- a/src/shared/serialize.c
++++ b/src/shared/serialize.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <fcntl.h>
+ 
+diff --git a/src/shared/serialize.h b/src/shared/serialize.h
+--- a/src/shared/serialize.h
++++ b/src/shared/serialize.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdio.h>
+diff --git a/src/shared/service-util.c b/src/shared/service-util.c
+--- a/src/shared/service-util.c
++++ b/src/shared/service-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <getopt.h>
+ #include <stdio.h>
+diff --git a/src/shared/service-util.h b/src/shared/service-util.h
+--- a/src/shared/service-util.h
++++ b/src/shared/service-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "bus-object.h"
+diff --git a/src/shared/sleep-config.c b/src/shared/sleep-config.c
+--- a/src/shared/sleep-config.c
++++ b/src/shared/sleep-config.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <unistd.h>
+ 
+diff --git a/src/shared/sleep-config.h b/src/shared/sleep-config.h
+--- a/src/shared/sleep-config.h
++++ b/src/shared/sleep-config.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "strv.h"
+diff --git a/src/shared/smack-util.c b/src/shared/smack-util.c
+--- a/src/shared/smack-util.c
++++ b/src/shared/smack-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ /***
+   Copyright © 2013 Intel Corporation
+ 
+diff --git a/src/shared/smack-util.h b/src/shared/smack-util.h
+--- a/src/shared/smack-util.h
++++ b/src/shared/smack-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ /***
+diff --git a/src/shared/udev-util.c b/src/shared/udev-util.c
+--- a/src/shared/udev-util.c
++++ b/src/shared/udev-util.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ //#include <ctype.h>
+ #include <errno.h>
+diff --git a/src/shared/udev-util.h b/src/shared/udev-util.h
+--- a/src/shared/udev-util.h
++++ b/src/shared/udev-util.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-device.h"
+diff --git a/src/shared/user-record-nss.c b/src/shared/user-record-nss.c
+--- a/src/shared/user-record-nss.c
++++ b/src/shared/user-record-nss.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "errno-util.h"
+ #include "format-util.h"
+diff --git a/src/shared/user-record-nss.h b/src/shared/user-record-nss.h
+--- a/src/shared/user-record-nss.h
++++ b/src/shared/user-record-nss.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <grp.h>
+diff --git a/src/shared/user-record-show.c b/src/shared/user-record-show.c
+--- a/src/shared/user-record-show.c
++++ b/src/shared/user-record-show.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "cap-list.h"
+ #include "format-util.h"
+diff --git a/src/shared/user-record-show.h b/src/shared/user-record-show.h
+--- a/src/shared/user-record-show.h
++++ b/src/shared/user-record-show.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "user-record.h"
+diff --git a/src/shared/user-record.c b/src/shared/user-record.c
+--- a/src/shared/user-record.c
++++ b/src/shared/user-record.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <sys/mount.h>
+ 
+diff --git a/src/shared/user-record.h b/src/shared/user-record.h
+--- a/src/shared/user-record.h
++++ b/src/shared/user-record.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <inttypes.h>
+diff --git a/src/shared/userdb-dropin.c b/src/shared/userdb-dropin.c
+--- a/src/shared/userdb-dropin.c
++++ b/src/shared/userdb-dropin.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "errno-util.h"
+ #include "fd-util.h"
+diff --git a/src/shared/userdb-dropin.h b/src/shared/userdb-dropin.h
+--- a/src/shared/userdb-dropin.h
++++ b/src/shared/userdb-dropin.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "constants.h"
+diff --git a/src/shared/userdb.c b/src/shared/userdb.c
+--- a/src/shared/userdb.c
++++ b/src/shared/userdb.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <sys/auxv.h>
+ 
+diff --git a/src/shared/userdb.h b/src/shared/userdb.h
+--- a/src/shared/userdb.h
++++ b/src/shared/userdb.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <sys/socket.h>
+diff --git a/src/shared/utmp-wtmp.c b/src/shared/utmp-wtmp.c
+--- a/src/shared/utmp-wtmp.c
++++ b/src/shared/utmp-wtmp.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stddef.h>
+diff --git a/src/shared/utmp-wtmp.h b/src/shared/utmp-wtmp.h
+--- a/src/shared/utmp-wtmp.h
++++ b/src/shared/utmp-wtmp.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/varlink-io.systemd.UserDatabase.c b/src/shared/varlink-io.systemd.UserDatabase.c
+--- a/src/shared/varlink-io.systemd.UserDatabase.c
++++ b/src/shared/varlink-io.systemd.UserDatabase.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include "varlink-io.systemd.UserDatabase.h"
+ 
+diff --git a/src/shared/varlink-io.systemd.UserDatabase.h b/src/shared/varlink-io.systemd.UserDatabase.h
+--- a/src/shared/varlink-io.systemd.UserDatabase.h
++++ b/src/shared/varlink-io.systemd.UserDatabase.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include "sd-varlink-idl.h"
+diff --git a/src/shared/verbs.c b/src/shared/verbs.c
+--- a/src/shared/verbs.c
++++ b/src/shared/verbs.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <getopt.h>
+diff --git a/src/shared/verbs.h b/src/shared/verbs.h
+--- a/src/shared/verbs.h
++++ b/src/shared/verbs.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/wall.c b/src/shared/wall.c
+--- a/src/shared/wall.c
++++ b/src/shared/wall.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <string.h>
+diff --git a/src/shared/wall.h b/src/shared/wall.h
+--- a/src/shared/wall.h
++++ b/src/shared/wall.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ #include <stdbool.h>
+diff --git a/src/shared/xml.c b/src/shared/xml.c
+--- a/src/shared/xml.c
++++ b/src/shared/xml.c
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ 
+ #include <errno.h>
+ #include <stddef.h>
+diff --git a/src/shared/xml.h b/src/shared/xml.h
+--- a/src/shared/xml.h
++++ b/src/shared/xml.h
+@@ -1,4 +1,4 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #pragma once
+ 
+ enum {
+diff --git a/src/systemd/_sd-common.h b/src/systemd/_sd-common.h
+--- a/src/systemd/_sd-common.h
++++ b/src/systemd/_sd-common.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-bus-protocol.h b/src/systemd/sd-bus-protocol.h
+--- a/src/systemd/sd-bus-protocol.h
++++ b/src/systemd/sd-bus-protocol.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-bus-vtable.h b/src/systemd/sd-bus-vtable.h
+--- a/src/systemd/sd-bus-vtable.h
++++ b/src/systemd/sd-bus-vtable.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-bus.h b/src/systemd/sd-bus.h
+--- a/src/systemd/sd-bus.h
++++ b/src/systemd/sd-bus.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-daemon.h b/src/systemd/sd-daemon.h
+--- a/src/systemd/sd-daemon.h
++++ b/src/systemd/sd-daemon.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-device.h b/src/systemd/sd-device.h
+--- a/src/systemd/sd-device.h
++++ b/src/systemd/sd-device.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-event.h b/src/systemd/sd-event.h
+--- a/src/systemd/sd-event.h
++++ b/src/systemd/sd-event.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-gpt.h b/src/systemd/sd-gpt.h
+--- a/src/systemd/sd-gpt.h
++++ b/src/systemd/sd-gpt.h
+@@ -1,19 +1,18 @@
+-/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/* SPDX-License-Identifier: GPL-3.0-only */
+ #ifndef foosdgpthfoo
+ #define foosdgpthfoo
+ 
+ /***
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   elogind is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-hwdb.h b/src/systemd/sd-hwdb.h
+--- a/src/systemd/sd-hwdb.h
++++ b/src/systemd/sd-hwdb.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-id128.h b/src/systemd/sd-id128.h
+--- a/src/systemd/sd-id128.h
++++ b/src/systemd/sd-id128.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-journal.h b/src/systemd/sd-journal.h
+--- a/src/systemd/sd-journal.h
++++ b/src/systemd/sd-journal.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-json.h b/src/systemd/sd-json.h
+--- a/src/systemd/sd-json.h
++++ b/src/systemd/sd-json.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   elogind is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-login.h b/src/systemd/sd-login.h
+--- a/src/systemd/sd-login.h
++++ b/src/systemd/sd-login.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-messages.h b/src/systemd/sd-messages.h
+--- a/src/systemd/sd-messages.h
++++ b/src/systemd/sd-messages.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-netlink.h b/src/systemd/sd-netlink.h
+--- a/src/systemd/sd-netlink.h
++++ b/src/systemd/sd-netlink.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with systemd; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-path.h b/src/systemd/sd-path.h
+--- a/src/systemd/sd-path.h
++++ b/src/systemd/sd-path.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   systemd is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   systemd is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
++  General Public License for more details.
+ 
+-  You should have received a copy of the GNU Lesser General Public License
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-varlink-idl.h b/src/systemd/sd-varlink-idl.h
+--- a/src/systemd/sd-varlink-idl.h
++++ b/src/systemd/sd-varlink-idl.h
+@@ -4,16 +4,15 @@
+ 
+ /***
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   elogind is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
+diff --git a/src/systemd/sd-varlink.h b/src/systemd/sd-varlink.h
+--- a/src/systemd/sd-varlink.h
++++ b/src/systemd/sd-varlink.h
+@@ -4,15 +4,14 @@
+ 
+ /***
+   elogind is free software; you can redistribute it and/or modify it
+-  under the terms of the GNU Lesser General Public License as published by
+-  the Free Software Foundation; either version 2.1 of the License, or
+-  (at your option) any later version.
++  under the terms of the GNU General Public License as published by
++  the Free Software Foundation; version 3 of the License.
+ 
+   elogind is distributed in the hope that it will be useful, but
+   WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+-  Lesser General Public License for more details.
+-
+-  You should have received a copy of the GNU Lesser General Public License
++  General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
+   along with elogind; If not, see <https://www.gnu.org/licenses/>.
+ ***/

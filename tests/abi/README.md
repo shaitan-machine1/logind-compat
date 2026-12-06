@@ -13,8 +13,11 @@ python3 tests/abi/check.py /path/to/stock.pkg.tar.zst /path/to/stage --smoke
 
 The manifest compares both DSOs' architectures, SONAMEs, dynamic dependencies,
 export names/default versions, binding, type, visibility and data sizes,
-version definitions, and the headers and pkg-config metadata. `--smoke`
-compiles and runs a C caller with eager relocation. `--consumers` takes ELF
+version definitions, and the headers and pkg-config metadata. The header
+comparison normalizes only the known LGPL-to-GPLv3 notice changes; the SDK
+build separately verifies that the staged headers carry the converted terms.
+`--smoke` compiles and runs a C caller with eager relocation and opens the NSS
+module directly, without changing the host's `nsswitch.conf`. `--consumers` takes ELF
 paths and prints imports attributed to `libelogind.so.0` by ELF version index,
 not merely by the `LIBSYSTEMD_*` prefix. Keep the environment private when
 using the staged library; do not publish it on the host's loader path.

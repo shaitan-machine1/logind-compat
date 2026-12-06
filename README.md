@@ -35,7 +35,7 @@ case a graphical session itself need not end.
 
 Build with Rust, Meson, Ninja, a C toolchain, Git and upstream elogind's build
 dependencies (including libdbus and libudev development files). `make sdk` builds
-the client library and independent upstream NSS module; `make tools` builds
+the client library, separate NSS module, and public headers; `make tools` builds
 the daemon and CLI. `cargo build` alone cannot link the final client DSO.
 
 ```sh
@@ -51,6 +51,15 @@ runner and the SHA-256-locked Artix cohort. The fixtures cover the monitor and
 recording power backend, stock polkit, NetworkManager and UPower, and Niri /
 Noctalia on nested Wayland. Never run them against live services.
 
-Everything in this repository is licensed under GPL-3.0-only.
+The original code and changes in this repository are licensed under GPL-3.0-only.
 
-This repository incorporates code from elogind v257.16 (commit 1b62c6de143abafee70ab66b0470b4b6cbe3f798) and is distributed under GPL-3.0-only.
+This repository incorporates code from elogind v257.16 (commit
+`1b62c6de143abafee70ab66b0470b4b6cbe3f798`). For the hybrid client library,
+NSS module, and public headers, we apply GPL version 3 only to the eligible
+LGPL code in our build copy under LGPL §3.
+
+All build outputs are distributed under GPL-3.0-only, including the
+`logind-compatd` and `loginctl` binaries, hybrid `libelogind`, NSS module, and
+public SDK headers, etc. Applicable third-party notices are preserved. The
+unmodified `make sdk-stock` reference build retains upstream licenses. See
+the [elogind source and license audit](elogind/README.md).

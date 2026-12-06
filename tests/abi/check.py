@@ -54,31 +54,70 @@ def elf(path):
     }
 
 
+def development_bytes(path):
+    data = path.read_bytes()
+    if path.suffix != '.h':
+        return data
+    # Normalize only the known license changes in the initial SPDX tag and
+    # license block; compare the declarations, macros and all other text.
+    data = data.replace(b'/* SPDX-License-Identifier: LGPL-2.1-or-later */\n',
+                        b'/* SPDX-License-Identifier: GPL-3.0-only */\n', 1)
+    begin = data.find(b'/***\n')
+    end = data.find(b'***/', begin)
+    if begin != -1 and end != -1 and b'GNU Lesser General Public License' in data[begin:end]:
+        notice = data[begin:end].replace(b'GNU Lesser General Public License',
+                                         b'GNU General Public License')
+        notice = notice.replace(b'either version 2.1 of the License, or\n'
+                                b'  (at your option) any later version.',
+                                b'version 3 of the License.')
+        notice = notice.replace(b'See the GNU\n  Lesser General Public License',
+                                b'See the GNU\n  General Public License')
+        data = data[:begin] + notice + data[end:]
+    return data
+
+
 def sdk(root):
     lib = root / 'usr/lib'
     result = {name: elf(lib / name) for name in ('libelogind.so.0', 'libnss_elogind.so.2')}
     if not (lib / 'libelogind.so').samefile(lib / 'libelogind.so.0'):
         raise ValueError('development linker name must select the same DSO')
     files = list((root / 'usr/include').rglob('*.h')) + [lib / 'pkgconfig/libelogind.pc']
-    result['development'] = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+    result['development'] = {str(path.relative_to(root)): hashlib.sha256(development_bytes(path)).hexdigest()
                              for path in sorted(files)}
     return result
 
 
 def smoke(root, work):
     source = work / 'smoke.c'
-    source.write_text('''#include <stdlib.h>
+    source.write_text('''#include <dlfcn.h>
+#include <nss.h>
+#include <pwd.h>
+#include <stdlib.h>
 #include <systemd/sd-bus.h>
 #include <systemd/sd-id128.h>
 #include <systemd/sd-login.h>
-int main(void) {
+int main(int argc, char **argv) {
     sd_id128_t id;
     sd_bus *bus = NULL;
     (void) sd_get_sessions(NULL);
     if (sd_id128_randomize(&id) < 0 || sd_bus_new(&bus) < 0)
         return 1;
     sd_bus_unref(bus);
-    return 0;
+
+    /* Open the exact NSS module without consulting or editing nsswitch.conf. */
+    if (argc != 2)
+        return 2;
+    void *nss = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
+    if (!nss)
+        return 3;
+    nss_getpwnam_r *lookup = dlsym(nss, "_nss_elogind_getpwnam_r");
+    struct passwd pwd;
+    char buffer[1024];
+    int error = 0;
+    /* An invalid name is rejected before any user database lookup. */
+    if (!lookup || lookup("", &pwd, buffer, sizeof(buffer), &error) != NSS_STATUS_NOTFOUND)
+        return 4;
+    return dlclose(nss) != 0;
 }
 ''')
     env = {**os.environ, 'PKG_CONFIG_SYSROOT_DIR': str(root),
@@ -87,9 +126,9 @@ int main(void) {
                                     env=env, text=True).split()
     exe = work / 'smoke'
     subprocess.run([os.environ.get('CC', 'cc'), '-Wall', '-Werror', source, '-o', exe,
-                    *flags], check=True)
+                    *flags, '-ldl'], check=True)
     env = {**os.environ, 'LD_LIBRARY_PATH': str(root / 'usr/lib'), 'LD_BIND_NOW': '1'}
-    subprocess.run([exe], env=env, check=True)
+    subprocess.run([exe, root / 'usr/lib/libnss_elogind.so.2'], env=env, check=True)
 
 
 def consumers(paths):
@@ -150,7 +189,7 @@ def main():
                 return 1
             if args.smoke:
                 smoke(args.stage.resolve(), work)
-            print('ELF ABI and development files match stock Artix')
+            print('ELF ABI and development files match stock Artix (header license notices normalized)')
         consumers(args.consumers)
     return 0
 

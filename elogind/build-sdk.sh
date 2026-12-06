@@ -74,12 +74,6 @@ staging=${SDK_STAGE_DIR:-$work/stage}
 mkdir -p -- "$staging"
 staging=$(cd -- "$staging" && pwd)
 [[ $staging != / ]] || { echo 'refusing to stage into /' >&2; exit 1; }
-stock_source=$work/stock-$commit
-stock_build=$work/build-stock-$profile
-prepare "$stock_source" stock
-configure "$stock_source" "$stock_build"
-ninja -C "$stock_build" libnss_elogind.so.2
-
 kind=${1:-hybrid}
 case $kind in
     hybrid)
@@ -91,22 +85,27 @@ case $kind in
         prepare "$source" hybrid
         configure "$source" "$build" "-Dsglogin-backend-dir=$private_archive"
         ;;
-    stock) source=$stock_source; build=$stock_build ;;
+    stock)
+        source=$work/stock-$commit
+        build=$work/build-stock-$profile
+        prepare "$source" stock
+        configure "$source" "$build"
+        ;;
     *) echo "unknown build kind: $kind" >&2; exit 2 ;;
 esac
-ninja -C "$build" libelogind.so.0.40.0 src/libelogind/libelogind.pc
+ninja -C "$build" libelogind.so.0.40.0 libnss_elogind.so.2 src/libelogind/libelogind.pc
 meson install -C "$build" --no-rebuild --tags libelogind,devel --destdir "$staging"
-install -Dm755 "$stock_build/libnss_elogind.so.2" "$staging/usr/lib/libnss_elogind.so.2"
+install -Dm755 "$build/libnss_elogind.so.2" "$staging/usr/lib/libnss_elogind.so.2"
 # The upstream alias install script has no Meson install tag.
 (
     cd "$staging/usr/include/elogind/systemd"
-    DESTDIR=$staging "$stock_source/tools/meson-symlink_headers.sh" /usr/include *.h
+    DESTDIR=$staging "$source/tools/meson-symlink_headers.sh" /usr/include *.h
 )
-# The API headers are separate upstream-LGPL development files. Ship their
-# original notices, independently of the license of the combined DSO.
-for file in "$stock_source"/src/systemd/*.h; do
-    if [[ -e $staging/usr/include/elogind/systemd/${file##*/} ]]; then
-        install -m644 "$file" "$staging/usr/include/elogind/systemd/${file##*/}"
-    fi
-done
+if [[ $kind == hybrid ]]; then
+    python3 "$repo/elogind/check-sdk-licenses.py" "$source" "$build" "$staging"
+    # Preserve the permission notice for the inline MIT code in both DSOs.
+    notices=$staging/usr/share/licenses/sglogin-libelogind
+    mkdir -p -- "$notices"
+    awk '{ print } /\*\// { exit }' "$source/src/basic/sparse-endian.h" > "$notices/MIT-sparse-endian"
+fi
 printf 'SDK staged in %s\n' "$staging"

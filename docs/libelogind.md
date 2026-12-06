@@ -4,8 +4,8 @@ The C DSO is built by upstream Meson from the pinned elogind revision with
 an ordered patch series. Meson owns the SONAME, public versioned symbols and
 headers. The Rust backend is a PIC static archive with private entry points;
 no Rust symbols are exported. The separate NSS module and public headers
-come from the upstream-only source. Installing the module does not enable
-its `nsswitch.conf` entry. The SDK installs no competing daemon, PAM module,
+come from the same GPLv3-converted source tree as the client library.
+Installing the module does not enable its `nsswitch.conf` entry. The SDK installs no competing daemon, PAM module,
 `libsystemd.so.0`, or remote/container transport helper.
 
 ## Facts and error handling

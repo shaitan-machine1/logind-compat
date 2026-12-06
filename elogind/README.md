@@ -5,28 +5,27 @@ Artix binary reference is separately pinned in `tests/abi/`.
 
 ## Redistribution audit
 
-The upstream-only Artix build traced the C and header inputs of the two DSOs
-with Ninja's dependency list. The bulk of the client input is
-LGPL-2.1-or-later (including legacy `LGPL-2.1+` and equivalent prose notices);
-`utf8.c` permits LGPL-2.0 or later. Use LGPL-2.1 §3 for the corresponding copy
-incorporated into the combined DSO. Patch `0004` updates the audited files'
-license notices while preserving copyright and attribution text. It applies
-only to the hybrid source snapshot, not the upstream or NSS source tree.
-The identified exceptions are upstream Linux UAPI headers carrying the Linux
-syscall exception; MIT `sparse-endian.h`; CC0 SipHash; and the public-domain
-SHA1, MurmurHash2 and `musl_missing.h`. Preserve those notices rather than
-mechanically converting the entire checkout. The stock header family contains
-LGPL notices. The separate NSS build is not part of the Rust combination.
+Most upstream inputs are LGPL-2.1-or-later (including legacy `LGPL-2.1+`
+and equivalent prose notices); `utf8.c` permits LGPL-2.0 or later. Under
+LGPL §3 we apply GPL version 3 only to the eligible code in the build copy.
+Patch `0004` converts the hybrid library's inputs; `0005` completes the
+conversion for the NSS inputs and public headers and updates equivalent
+license prose. Both patches preserve copyright and attribution. `make sdk`
+builds `libelogind.so.0` and the separate `libnss_elogind.so.2` from the same
+converted source tree, and stages the converted public headers. `make
+sdk-stock` is an unmodified upstream reference, not the redistribution build.
 
-For the hybrid release configuration, `ninja -C BUILD -t deps` listed 368
-checkout inputs to the two C archives used in the DSO: 354 with notices
-changed by `0004`, 13 with preserved upstream exceptions as described above,
-and the project-owned bridge header. The patch also covers the filesystem
-hash table's gperf input and the linker's version script, which aren't
-compiler dependencies. The generated inputs were `config.h`, `version.h`,
-the filesystem list and hash, and capability and errno tables. Their inputs
-are the checked-in Meson, gperf and generator files and the toolchain's
-Linux/libc definitions; generation scripts are build tools, not linked objects.
+`check-sdk-licenses.py` verifies the elogind source and header inputs using
+Ninja's dependency log for the C objects and archives feeding both DSOs. The
+check also covers the filesystem hash table's gperf input, the two version
+scripts, and the staged public headers. The identified exceptions are Linux
+UAPI headers with the syscall exception, MIT `sparse-endian.h`, CC0 SipHash,
+and public-domain SHA1, MurmurHash2, and `musl_missing.h`. Those files keep
+their notices; the SDK stage also includes the MIT permission notice.
+Generated inputs include `config.h`, `version.h`, the filesystem list and
+hash, and capability and errno tables. Meson and generation scripts are
+build tools, not linked objects. Upstream sources outside the converted files,
+including the upstream Git input, retain their original licenses.
 
 The `libsglogin_elogind.a` link adds SGLogin GPLv3 sources (including the
 pinned native dependencies), Cargo.lock's third-party crates, and Rust
@@ -41,6 +40,7 @@ vendored copy of those DSOs.
 Before publishing binaries, repeat the input check on the package builder's
 actual target and toolchain. Supply corresponding source and instructions
 for the exact pinned sources, patches, build recipe and Rust dependencies,
-plus the applicable third-party notices. Distribute the unchanged headers
-and NSS with upstream notices separately from the combined DSO's GPLv3
-notice. A matching ELF export manifest is not a redistribution review.
+plus the applicable third-party notices. Distribute the converted hybrid
+library, NSS module, and SDK headers with the GPLv3 text and preserved
+third-party notices. A matching ELF export manifest is not a redistribution
+review.
