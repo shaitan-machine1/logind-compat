@@ -147,8 +147,6 @@ def main(networkmanager, compat, native, facts, mode='default'):
             (root / 'power' / name).write_text(value)
         (root / 'nm.conf').write_text('[main]\nplugins=keyfile\ndns=none\nrc-manager=unmanaged\n'
                                      '[connectivity]\nenabled=false\n[logging]\nlevel=TRACE\n')
-        # NetworkManager checks for the directory at startup before opening the monitor.
-        Path('/run/systemd/seats').mkdir(parents=True)
         log = root / 'nm.log'
         children = []
 

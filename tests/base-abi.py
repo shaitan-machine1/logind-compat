@@ -143,7 +143,19 @@ def run(mode):
 
             early = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
             assert line(early) == 'ready' and command(early) == 'denied'
-            Path('/run/systemd/seats').mkdir(parents=True)
+            assert not Path('/run/systemd/seats').exists()
+            compat = start(['/compat'])
+            name = ['dbus-send', '--bus=' + system, '--print-reply', '--dest=org.freedesktop.DBus',
+                    '/org/freedesktop/DBus', 'org.freedesktop.DBus.NameHasOwner',
+                    'string:org.freedesktop.login1']
+            for _ in range(100):
+                assert compat.poll() is None, 'logind-compatd exited before claiming login1'
+                if 'boolean true' in sp.check_output(name, text=True, timeout=5):
+                    break
+                select.select([], [], [], .02)
+            else:
+                raise AssertionError('logind-compatd did not acquire login1')
+            assert Path('/run/systemd/seats').is_dir()
             fresh = start([*SETUID, PROBE, 'policy'], stdin=sp.PIPE)
             assert line(fresh) == 'ready' and command(fresh) == 'allowed'
             assert command(early) == 'denied'

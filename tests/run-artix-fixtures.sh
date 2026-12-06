@@ -87,6 +87,8 @@ fi
 if [[ $mode != polkit && $mode != base && $mode != pam ]]; then
     require_path SGLOGIN_COMPATD "$compat"
     require_path SGLOGIN_SEAT_POWERD "$native"
+elif [[ $mode == base ]]; then
+    require_path SGLOGIN_COMPATD "$compat"
 fi
 if [[ $mode == private || $mode == all ]]; then
     require_path SGLOGIN_LOGINCTL "$cli"
@@ -166,7 +168,8 @@ if [[ $mode != private && $mode != base && $mode != pam ]]; then
         --ro-bind "$stage/polkit/usr/lib/polkit-1/polkitd" /polkitd
         --ro-bind "$stage/polkit/usr/lib" /polkit-lib)
 fi
-[[ $mode == polkit || $mode == base || $mode == pam ]] || common+=(--ro-bind "$native" /native --ro-bind "$compat" /compat)
+[[ $mode == polkit || $mode == pam ]] || common+=(--ro-bind "$compat" /compat)
+[[ $mode == polkit || $mode == base || $mode == pam ]] || common+=(--ro-bind "$native" /native)
 policy=(--overlay-src "$stage/policy/usr/share" --overlay-src /usr/share --ro-overlay /usr/share
     --ro-bind "$stage/policy/usr/share/polkit-1" /usr/share/polkit-1)
 loader=/compat-lib:/polkit-lib${SGLOGIN_FIXTURE_DEPS:+:/fixture-deps/lib}

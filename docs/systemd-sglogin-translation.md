@@ -58,9 +58,12 @@ UID also has a publicly existing seated session. This check needs session
 existence and recorded seat facts from the UID's local `lib-sessiond` subtree,
 not context activity. There is no synchronous IPC in this query.
 
-Stock Artix starts D-Bus before the login provider. The service creates
-`/run/systemd/seats/` as a marker before the first seated session is published.
-D-Bus checks the marker and then `sd_uid_get_seats(uid, 0, NULL)` when it builds
+Stock Artix starts D-Bus before the login provider. On every startup,
+`logind-compatd` ensures `/run/systemd/seats/` exists before claiming login1 or
+signalling readiness. An existing directory or link to one is accepted; the
+daemon does not write a session database or remove the marker on exit. Sessions
+can start independently of login1, so the marker need not exist before the first
+seated session. D-Bus checks the marker and then `sd_uid_get_seats(uid, 0, NULL)` when it builds
 or reloads a connection's policy, not on every message. Connections accepted
 before the marker can retain their original policy until reload. Changes to
 seat membership don't refresh existing connections automatically. Zero seats

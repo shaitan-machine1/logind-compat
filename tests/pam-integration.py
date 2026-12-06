@@ -42,7 +42,6 @@ def main():
     conf = WORK / 'sessiond.conf'
     conf.write_text(f'''cgroup_root = "{MOUNT}"
 runtime_parent = "{WORK}/runtime"
-state_dir = "{WORK}/state"
 [session]
 close_grace = "100ms"
 [session.shutdown]

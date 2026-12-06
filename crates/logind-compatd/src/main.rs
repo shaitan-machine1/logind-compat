@@ -23,6 +23,7 @@ use std::{
 };
 
 const NAME: &str = "org.freedesktop.login1";
+const SEAT_MARKER: &str = "/run/systemd/seats";
 const PATH: &str = "/org/freedesktop/login1";
 const SESSION_PATH: &str = "/org/freedesktop/login1/session/";
 const MANAGER: &str = "org.freedesktop.login1.Manager";
@@ -748,6 +749,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         "type='signal',sender='{SESSION_BUS}',member='SessionRemoved'"
     ))?;
     conn.start_receive(local_rule, observe);
+    // Stock D-Bus uses this directory's presence to enable its at_console check.
+    std::fs::create_dir_all(SEAT_MARKER).map_err(|error| {
+        std::io::Error::new(error.kind(), format!("create {SEAT_MARKER}: {error}"))
+    })?;
     if conn.request_name(NAME, false, false, true)?
         != dbus::blocking::stdintf::org_freedesktop_dbus::RequestNameReply::PrimaryOwner
     {
