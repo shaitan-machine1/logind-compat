@@ -130,7 +130,9 @@ extract() {
     return 1
 }
 if [[ $mode != private && $mode != base && $mode != pam ]]; then extract polkit; fi
-if [[ $mode == base || $mode == pam ]] && ! readelf -Wd /usr/bin/dbus-daemon | grep -F 'Shared library: [libelogind.so.0]' >/dev/null; then
+broker=${SGLOGIN_STOCK_DBUS_DAEMON:-/usr/bin/dbus-daemon}
+require_path SGLOGIN_STOCK_DBUS_DAEMON "$broker"
+if [[ $mode == base || $mode == pam ]] && ! readelf -Wd "$broker" | grep -F 'Shared library: [libelogind.so.0]' >/dev/null; then
     echo 'SKIP: use stock Artix D-Bus linked to libelogind for the base-OS policy fixture' >&2
     exit 77
 fi
@@ -155,6 +157,11 @@ common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-sessio
     --ro-bind "$sdk" /compat-lib/libelogind.so.0
     --ro-bind "$repo/tests/fixture_scopes.py" /fixture_scopes.py
     --chdir / --clearenv --setenv PATH /usr/bin --setenv PYTHONDONTWRITEBYTECODE 1)
+[[ $broker == /usr/bin/dbus-daemon ]] || common+=(--ro-bind "$broker" /usr/bin/dbus-daemon)
+if [[ $mode == base && -n ${SGLOGIN_STOCK_PAM_LIMITS-} ]]; then
+    require_path SGLOGIN_STOCK_PAM_LIMITS "$SGLOGIN_STOCK_PAM_LIMITS"
+    common+=(--ro-bind "$SGLOGIN_STOCK_PAM_LIMITS" /usr/lib/security/pam_limits.so)
+fi
 [[ $mode == base || $mode == pam ]] || common+=(--ro-bind "$facts" /facts)
 if [[ -n ${SGLOGIN_FIXTURE_DEPS-} ]]; then
     require_path SGLOGIN_FIXTURE_DEPS "$SGLOGIN_FIXTURE_DEPS"

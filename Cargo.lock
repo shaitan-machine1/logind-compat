@@ -71,7 +71,7 @@ dependencies = [
 [[package]]
 name = "lib-scoped"
 version = "0.2.0"
-source = "git+https://github.com/shaitan-machine1/sessiond.git?rev=863701fda8f9f920907db3a5f11727ea879580ed#863701fda8f9f920907db3a5f11727ea879580ed"
+source = "git+https://github.com/shaitan-machine1/sessiond.git?rev=5e4c3fd75c1ca593396e7ab4e0f5d5609cbf11d3#5e4c3fd75c1ca593396e7ab4e0f5d5609cbf11d3"
 dependencies = [
  "libc",
  "nix",
@@ -82,7 +82,7 @@ dependencies = [
 [[package]]
 name = "lib-sessiond"
 version = "0.2.0"
-source = "git+https://github.com/shaitan-machine1/sessiond.git?rev=863701fda8f9f920907db3a5f11727ea879580ed#863701fda8f9f920907db3a5f11727ea879580ed"
+source = "git+https://github.com/shaitan-machine1/sessiond.git?rev=5e4c3fd75c1ca593396e7ab4e0f5d5609cbf11d3#5e4c3fd75c1ca593396e7ab4e0f5d5609cbf11d3"
 dependencies = [
  "lib-scoped",
  "libc",

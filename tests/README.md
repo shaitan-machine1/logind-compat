@@ -39,8 +39,11 @@ tests/run-artix-fixtures.sh upower "$CACHE"
 ```
 
 `base` uses an isolated stock Artix D-Bus broker and PAM configuration to
-check `at_console` before and after the marker, across reload, and on read
-errors; it then checks stock `pam_limits` counting. `private` does not download
+check `at_console` before and after the daemon creates the marker, across
+reload, and on read errors; it then checks stock `pam_limits` counting. An
+absolute `SGLOGIN_STOCK_DBUS_DAEMON` path can select an extracted Artix broker
+instead of the host binary. For `base`, `SGLOGIN_STOCK_PAM_LIMITS` can supply the
+matching extracted PAM module. `private` does not download
 anything; it includes credential snapshots and automatic bus routing plus the
 monitor and recording effect regressions. Alternate outputs can be supplied
 via absolute `SGLOGIN_LIBELOGIND`, `SGLOGIN_LIBELOGIND_INCLUDE` (the directory
