@@ -3,7 +3,8 @@ name = "loginctl"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Three-command login1 power client"
+description = "Login1 power and lock client with local Neosession administration"
 
 [dependencies]
 dbus.workspace = true
+neosession.workspace = true

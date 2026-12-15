@@ -5,15 +5,28 @@ use dbus::{
 use std::{process::ExitCode, time::Duration};
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let mut args = std::env::args().skip(1).peekable();
+    if args.peek().is_some_and(|arg| arg == "reconcile-neosession") {
+        args.next();
+        let (Some(uid), Some(sid), None) = (args.next(), args.next(), args.next()) else {
+            return Err("expected reconcile-neosession UID SESSION".into());
+        };
+        let uid: u32 = uid.parse()?;
+        if uid == u32::MAX {
+            return Err("invalid UID".into());
+        }
+        neosession::reconcile(uid, &sid, &neosession::Options::default())?;
+        return Ok(());
+    }
     let mut action = None;
     let mut interactive = true;
     let mut session = None;
-    for arg in std::env::args().skip(1) {
+    for arg in args {
         match arg.as_str() {
             "--no-ask-password" if interactive => interactive = false,
             "--help" | "-h" => {
                 println!(
-                    "Usage: loginctl [--no-ask-password] poweroff|reboot|suspend|lock-session [SESSION]"
+                    "Usage: loginctl [--no-ask-password] poweroff|reboot|suspend|lock-session [SESSION]\n       loginctl reconcile-neosession UID SESSION"
                 );
                 return Ok(());
             }
@@ -46,7 +59,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         Some("poweroff") => "PowerOff",
         Some("reboot") => "Reboot",
         Some("suspend") => "Suspend",
-        _ => return Err("expected poweroff, reboot, suspend, or lock-session".into()),
+        _ => {
+            return Err(
+                "expected poweroff, reboot, suspend, lock-session, or reconcile-neosession".into(),
+            );
+        }
     };
     Connection::new_system()?
         .with_proxy(

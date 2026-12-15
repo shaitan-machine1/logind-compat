@@ -35,3 +35,8 @@ for real holds.
 The service does not provide login1 session creation, device brokerage, seat
 or user management, scheduled shutdown, or unimplemented sleep variants.
 `loginctl` has no fallback to another policy engine.
+
+`loginctl reconcile-neosession UID SESSION` is a separate, root-only local
+repair command. It uses the default Neosession roots (`/sys/fs/cgroup` and
+`/run/neosession`), requires an exact recorded master that has exited, and does
+not use the bus or sweep other logins. It is not a sessiond close request.
