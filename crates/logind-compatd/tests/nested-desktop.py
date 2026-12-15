@@ -79,7 +79,7 @@ def main(weston, niri, config, noctalia, polkit, facts, native, compat):
         spawn(native, '--bus-address', address, '--control-socket', str(root / 'power.sock'),
               '--fixture', str(root), '--inhibit-delay-ms', '6000', env=env)
         names = ['org.freedesktop.PolicyKit1', 'org.SGLogin.Sessiond1', 'org.SGLogin.SeatContextd',
-                 'org.SGLogin.SeatPowerd.System']
+                 'org.SGLogin.SeatPowerd']
         wait(lambda: all(bus.name_has_owner(name) for name in names), 'private providers not ready')
         logged('weston', weston, '--backend=headless', '--renderer=pixman', '--shell=kiosk',
                '--no-config', '--idle-time=0', '--socket=parent', env=env)

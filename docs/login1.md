@@ -28,15 +28,12 @@ FD-backed `handle-lid-switch`, `handle-power-key`, `handle-suspend-key`, and
 or shutdown holds, do not dispatch input or lid events, and have no impact
 on explicit power operations. They are released on final FD close or a
 compatibility daemon restart. Real holds survive a compatibility daemon
-restart as long as their FDs and seat-powerd survive. This service needs a
-seat-powerd with the System `InhibitFor` and `ListInhibitorDetails` methods
-for real holds.
+restart as long as their FDs and seat-powerd survive. Logind-compat flattens
+the System and Access arrays from seat-powerd's System `ListInhibitors` and
+appends its local holds. For native inhibition it uses System `InhibitFor`,
+so the original login1 caller's UID/PID are listed even after a compatibility
+daemon restart.
 
 The service does not provide login1 session creation, device brokerage, seat
 or user management, scheduled shutdown, or unimplemented sleep variants.
 `loginctl` has no fallback to another policy engine.
-
-`loginctl reconcile-neosession UID SESSION` is a separate, root-only local
-repair command. It uses the default Neosession roots (`/sys/fs/cgroup` and
-`/run/neosession`), requires an exact recorded master that has exited, and does
-not use the bus or sweep other logins. It is not a sessiond close request.

@@ -585,18 +585,19 @@ fn dispatch(call: &Message, state: &State, outgoing: &SyncConnection) -> Result<
         "Inhibit" => inhibit(&conn, call, state),
         "ListInhibitors" => {
             args::<()>(call)?;
-            let mut rows = state.handles.rows();
-            match Power::open(&conn) {
+            type Rows = Vec<handle_inhibitors::Row>;
+            let mut rows = match Power::open(&conn) {
                 Ok(power) => {
-                    let (native,): (Vec<handle_inhibitors::Row>,) =
-                        power.effect("ListInhibitorDetails", ())?;
-                    rows.extend(native);
+                    let (mut system, access): (Rows, Rows) = power.effect("ListInhibitors", ())?;
+                    system.extend(access);
+                    system
                 }
-                Err(error) if error.name != "org.freedesktop.DBus.Error.NameHasNoOwner" => {
-                    return Err(error);
+                Err(error) if error.name == "org.freedesktop.DBus.Error.NameHasNoOwner" => {
+                    Vec::new()
                 }
-                Err(_) => (),
-            }
+                Err(error) => return Err(error),
+            };
+            rows.extend(state.handles.rows());
             Ok(call.method_return().append1(rows))
         }
         "LockSession" => {

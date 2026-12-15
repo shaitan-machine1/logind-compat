@@ -42,13 +42,11 @@ def inhibit_check(root, bus, label, started, release, transition):
     assert transition.wait(timeout=7) == 0
     assert bus.name_has_owner(LOGIN)
     wait(lambda: bus.name_has_owner(NM), 'NetworkManager did not start after power readiness')
-    system_name = 'org.SGLogin.SeatPowerd.System'
-    assert bus.get_name_owner('org.SGLogin.SeatPowerd') == bus.get_name_owner(system_name)
-    power = bus.get_object(system_name, '/org/SGLogin/SeatPowerd/System', introspect=False)
-    system = dbus.Interface(power, system_name)
-    wait(lambda: any(tuple(row) == ('sleep', 'NetworkManager',
-                                    'NetworkManager needs to turn off networks', 'delay')
-                     for row in system.ListInhibitors()), 'first NetworkManager inhibitor missing')
+    power = bus.get_object('org.SGLogin.SeatPowerd', '/org/SGLogin/SeatPowerd/System', introspect=False)
+    system = dbus.Interface(power, 'org.SGLogin.SeatPowerd.System')
+    wait(lambda: any(tuple(row[:4]) == ('sleep', 'NetworkManager',
+                                        'NetworkManager needs to turn off networks', 'delay')
+                     for row in system.ListInhibitors()[0]), 'first NetworkManager inhibitor missing')
     text = (root / 'nm.log').read_text()
     assert text.count('inhibit: taking sleep inhibitor') == 1 and 'inhibit: failed' not in text
     assert not (root / 'effects').exists(), 'unexpected power effect'
@@ -176,7 +174,7 @@ def main(networkmanager, compat, native, facts, mode='default'):
             spawn(native, '--bus-address', address, '--control-socket', str(root / 'power.sock'),
                   '--fixture', tmp, '--inhibit-delay-ms', '3000')
             compatd = spawn(compat)
-            names = [LOGIN, 'org.SGLogin.SeatPowerd.System', 'org.SGLogin.Sessiond1', 'org.SGLogin.SeatContextd']
+            names = [LOGIN, 'org.SGLogin.SeatPowerd', 'org.SGLogin.Sessiond1', 'org.SGLogin.SeatContextd']
             wait(lambda: all(bus.name_has_owner(name) for name in names), 'private providers not ready')
             with log.open('w') as output:
                 nm = spawn(networkmanager, '--debug', '--log-level=TRACE', '--log-domains=ALL',

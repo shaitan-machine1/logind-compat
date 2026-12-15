@@ -7,7 +7,7 @@ use login_facts::dbus_call;
 use std::time::Duration;
 
 pub const NAME: &str = "org.SGLogin.SeatPowerd";
-pub const SYSTEM: &str = "org.SGLogin.SeatPowerd.System";
+const SYSTEM: &str = "org.SGLogin.SeatPowerd.System";
 pub const OBSERVER: &str = "org.SGLogin.SeatPowerd.Observer";
 pub const PATH: &str = "/org/SGLogin/SeatPowerd";
 const SYSTEM_PATH: &str = "/org/SGLogin/SeatPowerd/System";
@@ -109,9 +109,6 @@ pub struct Power<'a> {
 impl<'a> Power<'a> {
     pub fn open(conn: &'a Connection) -> Result<Self> {
         let destination = owner(conn, NAME)?;
-        if owner(conn, SYSTEM)? != destination {
-            return Err(Error::failed("native System and Observer owners differ"));
-        }
         Ok(Self { conn, destination })
     }
     fn call<A: AppendAll, R: ReadAll>(
@@ -144,7 +141,7 @@ impl<'a> Power<'a> {
         }
     }
     pub fn effect<A: AppendAll, R: ReadAll>(&self, method: &str, args: A) -> Result<R> {
-        if owner(self.conn, SYSTEM)? != self.destination {
+        if owner(self.conn, NAME)? != self.destination {
             return Err(Error::failed("native power provider replaced"));
         }
         self.call(SYSTEM_PATH, SYSTEM, method, args)

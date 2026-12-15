@@ -73,7 +73,8 @@ def tests(compatd, native, facts_fixture, cli):
             def start_native():
                 child = spawn(native, '--bus-address', address, '--control-socket', str(root / 'power.sock'),
                               '--fixture', tmp, '--inhibit-delay-ms', '2000')
-                wait(lambda: connection.name_has_owner('org.SGLogin.SeatPowerd.System'))
+                wait(lambda: connection.name_has_owner('org.SGLogin.SeatPowerd'))
+                assert not connection.name_has_owner('org.SGLogin.SeatPowerd.System')
                 return child
 
             def start_compat():
@@ -137,17 +138,31 @@ def tests(compatd, native, facts_fixture, cli):
             assert (backlight / 'brightness').read_text() == '3'
 
             blocker = manager.Inhibit('shutdown', 'fixture', 'block', 'block').take()
-            assert props.Get(MG, 'BlockInhibited') == 'shutdown'
-            assert ('shutdown', 'fixture', 'block', 'block', 0, os.getpid()) in manager.ListInhibitors()
-            stop(login)
-            login = start_compat()
-            manager = proxy()
-            props = dbus.Interface(manager.proxy_object, PROPS)
-            assert props.Get(MG, 'BlockInhibited') == 'shutdown', 'compat restart dropped the real inhibitor'
-            stop(powerd)
-            powerd = start_native()
-            assert props.Get(MG, 'BlockInhibited') == '', 'new backend adopted an old inhibitor'
-            os.close(blocker)
+            real = ('shutdown', 'fixture', 'block', 'block', 0, os.getpid())
+            local = manager.Inhibit('handle-lid-switch', 'fixture', 'restart', 'block').take()
+            try:
+                assert real in manager.ListInhibitors()
+                assert any(row[2] == 'restart' for row in manager.ListInhibitors())
+                login.kill()
+                login.wait(timeout=5)
+                children.remove(login)
+                wait(lambda: not connection.name_has_owner(LOGIN))
+                login = start_compat()
+                manager = proxy()
+                props = dbus.Interface(manager.proxy_object, PROPS)
+                assert manager.ListInhibitors() == [real], 'restart changed native attribution or retained local hold'
+                assert props.Get(MG, 'BlockInhibited') == 'shutdown'
+            finally:
+                os.close(local)
+                os.close(blocker)
+            wait(lambda: not manager.ListInhibitors())
+            old_backend_holder = manager.Inhibit('shutdown', 'fixture', 'backend restart', 'block').take()
+            try:
+                stop(powerd)
+                powerd = start_native()
+                assert not manager.ListInhibitors(), 'new backend adopted an old inhibitor'
+            finally:
+                os.close(old_backend_holder)
 
             sleep_edges = []
             shutdown_edges = []

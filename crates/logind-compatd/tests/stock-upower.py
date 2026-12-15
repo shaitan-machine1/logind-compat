@@ -26,7 +26,7 @@ from gi.repository import UMockdev
 
 LOGIN = 'org.freedesktop.login1'
 UPOWER = 'org.freedesktop.UPower'
-NATIVE = 'org.SGLogin.SeatPowerd.System'
+NATIVE = 'org.SGLogin.SeatPowerd'
 
 
 def wait(predicate, message, timeout=5):
