@@ -98,16 +98,47 @@ def tests(compatd, native, facts_fixture, cli):
             assert manager.CanHybridSleep() == 'na'
             assert 'LidClosed' not in props.GetAll(MG)
             must_fail(lambda: props.Get(MG, 'LidClosed'))
-            must_fail(lambda: manager.Inhibit('handle-power-key', 'fixture', 'unsupported', 'block'))
+            must_fail(lambda: manager.Inhibit('handle-power-key', 'fixture', 'unsupported', 'delay'))
+            held = manager.Inhibit('handle-lid-switch:handle-power-key', 'fixture', 'events', 'block').take()
+            duplicate = os.dup(held)
+            os.close(held)
+            assert props.Get(MG, 'BlockInhibited') == 'handle-lid-switch:handle-power-key'
+            assert ('handle-lid-switch:handle-power-key', 'fixture', 'events', 'block', 0, os.getpid()) in manager.ListInhibitors()
+            os.close(duplicate)
+            wait(lambda: props.Get(MG, 'BlockInhibited') == '')
             must_fail(lambda: manager.PowerOffWithFlags(dbus.UInt64(2)))
             assert manager.GetSession('auto') == manager.GetSessionByPID(dbus.UInt32(0))
-            session = dbus.Interface(connection.get_object(LOGIN, manager.GetSession('auto'), introspect=False), LOGIN + '.Session')
+            session_path = manager.GetSession('auto')
+            session = dbus.Interface(connection.get_object(LOGIN, session_path, introspect=False), LOGIN + '.Session')
+            session_props = dbus.Interface(session.proxy_object, PROPS)
+            assert session_props.Get(LOGIN + '.Session', 'Active')
+            seat_name, seat_path = session_props.Get(LOGIN + '.Session', 'Seat')
+            assert seat_name == 'seat0'
+            seat_props = dbus.Interface(connection.get_object(LOGIN, seat_path, introspect=False), PROPS)
+            sid, active_path = seat_props.Get(LOGIN + '.Seat', 'ActiveSession')
+            assert active_path == session_path
+            locked = []
+            connection.add_signal_receiver(lambda: locked.append(True), signal_name='Lock',
+                                           dbus_interface=LOGIN + '.Session', path=session_path)
+            manager.LockSession(sid)
+            context = GLib.MainContext.default()
+
+            def lock_received():
+                while context.pending():
+                    context.iteration(False)
+                return locked == [True]
+
+            wait(lock_received)
+            # The root fixture may request a lock but is not this user's locker.
+            must_fail(lambda: session.SetLockedHint(True))
+            assert not session_props.Get(LOGIN + '.Session', 'LockedHint')
             must_fail(lambda: session.SetBrightness('backlight', '../panel', dbus.UInt32(3)))
             session.SetBrightness('backlight', 'panel', dbus.UInt32(3))
             assert (backlight / 'brightness').read_text() == '3'
 
             blocker = manager.Inhibit('shutdown', 'fixture', 'block', 'block').take()
             assert props.Get(MG, 'BlockInhibited') == 'shutdown'
+            assert ('shutdown', 'fixture', 'block', 'block', 0, os.getpid()) in manager.ListInhibitors()
             stop(login)
             login = start_compat()
             manager = proxy()

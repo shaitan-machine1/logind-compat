@@ -1,0 +1,12 @@
+<node>
+  <interface name="org.freedesktop.login1.Seat">
+    <property name="ActiveSession" type="(so)" access="read"/>
+  </interface>
+  <interface name="org.freedesktop.DBus.Introspectable"><method name="Introspect"><arg type="s" direction="out"/></method></interface>
+  <interface name="org.freedesktop.DBus.Peer"><method name="Ping"/></interface>
+  <interface name="org.freedesktop.DBus.Properties">
+    <method name="Get"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="out"/></method>
+    <method name="GetAll"><arg type="s" direction="in"/><arg type="a{sv}" direction="out"/></method>
+    <signal name="PropertiesChanged"><arg type="s"/><arg type="a{sv}"/><arg type="as"/></signal>
+  </interface>
+</node>

@@ -1,25 +1,52 @@
-use dbus::blocking::Connection;
+use dbus::{
+    Message,
+    blocking::{BlockingSender, Connection},
+};
 use std::{process::ExitCode, time::Duration};
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut action = None;
     let mut interactive = true;
+    let mut session = None;
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
             "--no-ask-password" if interactive => interactive = false,
             "--help" | "-h" => {
-                println!("Usage: loginctl [--no-ask-password] poweroff|reboot|suspend");
+                println!(
+                    "Usage: loginctl [--no-ask-password] poweroff|reboot|suspend|lock-session [SESSION]"
+                );
                 return Ok(());
             }
-            "poweroff" | "reboot" | "suspend" if action.is_none() => action = Some(arg),
+            "poweroff" | "reboot" | "suspend" | "lock-session" if action.is_none() => {
+                action = Some(arg)
+            }
+            _ if action.as_deref() == Some("lock-session")
+                && session.is_none()
+                && !arg.starts_with('-') =>
+            {
+                session = Some(arg)
+            }
             _ => return Err(format!("unexpected argument: {arg}").into()),
         }
+    }
+    if action.as_deref() == Some("lock-session") {
+        let call = Message::new_method_call(
+            "org.freedesktop.login1",
+            "/org/freedesktop/login1",
+            "org.freedesktop.login1.Manager",
+            "LockSession",
+        )?
+        .append1(session.unwrap_or_default());
+        // Session locking is non-interactive in this CLI. Cross-session
+        // requests still require authorization on the daemon side.
+        Connection::new_system()?.send_with_reply_and_block(call, Duration::from_secs(125))?;
+        return Ok(());
     }
     let method = match action.as_deref() {
         Some("poweroff") => "PowerOff",
         Some("reboot") => "Reboot",
         Some("suspend") => "Suspend",
-        _ => return Err("expected poweroff, reboot, or suspend".into()),
+        _ => return Err("expected poweroff, reboot, suspend, or lock-session".into()),
     };
     Connection::new_system()?
         .with_proxy(

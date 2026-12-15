@@ -1,5 +1,7 @@
+mod handle_inhibitors;
 mod native;
 mod policy;
+mod seat_objects;
 
 use dbus::{
     Message, Path,
@@ -233,40 +235,50 @@ fn power_call(
     }
     Ok(call.method_return())
 }
-fn inhibit(conn: &Connection, call: &Message) -> Result<Message> {
+fn inhibit(conn: &Connection, call: &Message, state: &State) -> Result<Message> {
     let (what, who, why, mode): (String, String, String, String) = args(call)?;
-    if !matches!(mode.as_str(), "block" | "delay") {
-        return Err(Error::invalid("unsupported inhibitor mode"));
-    }
-    let what = match what.as_str() {
-        "sleep" => "sleep",
-        "shutdown" => "shutdown",
-        "sleep:shutdown" | "shutdown:sleep" => "sleep:shutdown",
-        _ => return Err(Error::invalid("unsupported inhibitor category")),
-    };
-    if who.len() > 256 || why.len() > 1024 {
-        return Err(Error::invalid("oversized inhibitor labels"));
+    let (what, local) = handle_inhibitors::parse(&what, &mode)?;
+    if who.len() > 256
+        || why.len() > 1024
+        || who.chars().any(char::is_control)
+        || why.chars().any(char::is_control)
+    {
+        return Err(Error::invalid("invalid inhibitor labels"));
     }
     let caller = Caller::new(conn, call)?;
     for category in what.split(':') {
         caller
             .authorize(
                 conn,
-                &format!("inhibit-{mode}-{category}"),
+                &if local {
+                    format!("inhibit-{category}")
+                } else {
+                    format!("inhibit-{mode}-{category}")
+                },
                 interactive_header(call)?,
                 false,
             )?
             .require()?;
     }
+    let pid = caller.process()?.pid();
     caller.check_live(conn)?;
-    let power = Power::open(conn)?;
-    let (fd,): (dbus::arg::OwnedFd,) = power.effect("Inhibit", (what, who, why, mode))?;
+    let fd = if local {
+        use std::os::fd::IntoRawFd;
+        let owned = state.handles.add((what, who, why, mode, caller.uid, pid))?;
+        // Transfer the pipe end exactly once to the D-Bus descriptor type.
+        unsafe { dbus::arg::OwnedFd::from_raw_fd(owned.into_raw_fd()) }
+    } else {
+        let (fd,): (dbus::arg::OwnedFd,) =
+            Power::open(conn)?.effect("InhibitFor", (what, who, why, mode, caller.uid, pid))?;
+        fd
+    };
     Ok(call.method_return().append1(fd))
 }
 
 #[derive(Default)]
 struct State {
     locked: Mutex<HashMap<String, bool>>,
+    handles: handle_inhibitors::Holds,
 }
 fn session_path(sid: &str) -> Path<'static> {
     // Equivalent to the bus label escape for a validated lowercase hex SID.
@@ -288,6 +300,53 @@ fn path_sid(path: &str) -> Option<String> {
     };
     (valid_sid(sid) && &*session_path(sid) == path).then(|| sid.to_owned())
 }
+fn lock_session(
+    conn: &Connection,
+    call: &Message,
+    outgoing: &SyncConnection,
+    requested: &str,
+) -> Result<Message> {
+    let caller = Caller::new(conn, call)?;
+    let facts = Facts::connect().map_err(Error::facts)?;
+    let own_session = if requested.is_empty() || requested == "auto" {
+        Some(facts.by_process(&caller.process()?).map_err(Error::facts)?)
+    } else if caller.uid != 0 {
+        match facts.by_process(&caller.process()?) {
+            Ok(row) => Some(row),
+            Err(libc::ENODATA | libc::ENXIO) => None,
+            Err(errno) => return Err(Error::facts(errno)),
+        }
+    } else {
+        None
+    };
+    let target = match requested {
+        "" | "auto" => own_session
+            .as_ref()
+            .expect("caller session resolved")
+            .0
+            .as_str(),
+        id if valid_sid(id) => id,
+        _ => return Err(Error::new(NO_SESSION, "invalid session ID")),
+    };
+    let record = facts.record(target).map_err(Error::facts)?;
+    if caller.uid != 0
+        && !own_session
+            .as_ref()
+            .is_some_and(|(sid, uid)| sid == target && *uid == caller.uid)
+    {
+        caller
+            .authorize(conn, "lock-sessions", interactive_header(call)?, false)?
+            .require()?;
+    }
+    caller.check_live(conn)?;
+    if facts.record(target).map_err(Error::facts)? != record {
+        return Err(Error::busy("target session changed during authorization"));
+    }
+    outgoing
+        .send(Message::new_signal(&*session_path(target), SESSION, "Lock").map_err(Error::failed)?)
+        .map_err(|()| Error::failed("could not send Lock signal"))?;
+    Ok(call.method_return())
+}
 fn session_call(
     conn: &Connection,
     call: &Message,
@@ -296,6 +355,10 @@ fn session_call(
     id: &str,
     member: &str,
 ) -> Result<Message> {
+    if member == "Lock" {
+        args::<()>(call)?;
+        return lock_session(conn, call, outgoing, id);
+    }
     let facts = Facts::connect().map_err(Error::facts)?;
     let row = facts.session(id).map_err(Error::facts)?;
     let caller = Caller::new(conn, call)?;
@@ -372,6 +435,7 @@ fn properties(
     call: &Message,
     state: &State,
     id: Option<&str>,
+    seat: Option<&str>,
     member: &str,
 ) -> Result<Message> {
     let (iface, property): (String, Option<String>) = match member {
@@ -385,15 +449,25 @@ fn properties(
         }
         _ => return Err(unknown_method()),
     };
-    let expected = if id.is_some() { SESSION } else { MANAGER };
+    let expected = if id.is_some() {
+        SESSION
+    } else if seat.is_some() {
+        seat_objects::SEAT
+    } else {
+        MANAGER
+    };
     if iface != expected && !iface.is_empty() {
         return Err(Error::invalid("unknown property interface"));
     }
     let mut props = if let Some(sid) = id {
-        Facts::connect()
-            .and_then(|facts| facts.session(sid))
-            .map_err(Error::facts)?;
-        PropMap::from([(
+        let facts = Facts::connect().map_err(Error::facts)?;
+        let mut props = if property.as_deref() == Some("LockedHint") {
+            facts.record(sid).map_err(Error::facts)?;
+            PropMap::new()
+        } else {
+            seat_objects::session_properties(&facts, sid)?
+        };
+        props.insert(
             "LockedHint".into(),
             Variant(Box::new(
                 state
@@ -403,15 +477,32 @@ fn properties(
                     .get(sid)
                     .copied()
                     .unwrap_or(false),
-            ) as Box<dyn dbus::arg::RefArg>),
-        )])
+            )),
+        );
+        props
+    } else if let Some(seat) = seat {
+        seat_objects::seat_properties(seat)?
     } else {
-        Power::open(conn)?.observers_snapshot()?.props()
+        let snapshot = Power::open(conn).and_then(|p| p.observers_snapshot());
+        let local = state.handles.blocked();
+        match snapshot {
+            Ok(snapshot) => snapshot.props_with_local(&local),
+            Err(error)
+                if error.name == "org.freedesktop.DBus.Error.NameHasNoOwner"
+                    && property.as_deref() == Some("BlockInhibited") =>
+            {
+                PropMap::from([(
+                    "BlockInhibited".into(),
+                    Variant(Box::new(local) as Box<dyn dbus::arg::RefArg>),
+                )])
+            }
+            Err(err) => return Err(err),
+        }
     };
     if let Some(property) = property {
         if let Some(value) = props.remove(&property) {
             Ok(call.method_return().append1(value))
-        } else if property == "LidClosed" && id.is_none() {
+        } else if property == "LidClosed" && expected == MANAGER {
             Err(Error::failed("lid state is not known"))
         } else {
             Err(Error::new(
@@ -430,16 +521,14 @@ fn dispatch(call: &Message, state: &State, outgoing: &SyncConnection) -> Result<
     let member = call.member().ok_or_else(|| Error::invalid("no method"))?;
     let iface = call.interface();
     let iface = iface.as_deref().unwrap_or("");
-    let id = if &*path == PATH {
-        None
-    } else {
-        Some(path_sid(&path).ok_or_else(|| {
-            Error::new(
-                "org.freedesktop.DBus.Error.UnknownObject",
-                "unknown login1 object",
-            )
-        })?)
-    };
+    let id = path_sid(&path);
+    let seat = seat_objects::name(&path);
+    if &*path != PATH && id.is_none() && seat.is_none() {
+        return Err(Error::new(
+            "org.freedesktop.DBus.Error.UnknownObject",
+            "unknown login1 object",
+        ));
+    }
     if iface == "org.freedesktop.DBus.Peer" && &*member == "Ping" {
         args::<()>(call)?;
         return Ok(call.method_return());
@@ -448,13 +537,15 @@ fn dispatch(call: &Message, state: &State, outgoing: &SyncConnection) -> Result<
         args::<()>(call)?;
         return Ok(call.method_return().append1(if id.is_some() {
             include_str!("../dbus/session.xml")
+        } else if seat.is_some() {
+            include_str!("../dbus/seat.xml")
         } else {
             include_str!("../dbus/manager.xml")
         }));
     }
     let conn = Connection::new_system().map_err(Error::failed)?;
     if iface == PROPS {
-        return properties(&conn, call, state, id.as_deref(), &member);
+        return properties(&conn, call, state, id.as_deref(), seat.as_deref(), &member);
     }
     if let Some(id) = id {
         if iface != SESSION {
@@ -462,7 +553,7 @@ fn dispatch(call: &Message, state: &State, outgoing: &SyncConnection) -> Result<
         }
         return session_call(&conn, call, state, outgoing, &id, &member);
     }
-    if iface != MANAGER {
+    if iface != MANAGER || seat.is_some() {
         return Err(unknown_method());
     }
     match &*member {
@@ -491,7 +582,27 @@ fn dispatch(call: &Message, state: &State, outgoing: &SyncConnection) -> Result<
             member.starts_with("Can"),
             false,
         ),
-        "Inhibit" => inhibit(&conn, call),
+        "Inhibit" => inhibit(&conn, call, state),
+        "ListInhibitors" => {
+            args::<()>(call)?;
+            let mut rows = state.handles.rows();
+            match Power::open(&conn) {
+                Ok(power) => {
+                    let (native,): (Vec<handle_inhibitors::Row>,) =
+                        power.effect("ListInhibitorDetails", ())?;
+                    rows.extend(native);
+                }
+                Err(error) if error.name != "org.freedesktop.DBus.Error.NameHasNoOwner" => {
+                    return Err(error);
+                }
+                Err(_) => (),
+            }
+            Ok(call.method_return().append1(rows))
+        }
+        "LockSession" => {
+            let (id,): (String,) = args(call)?;
+            lock_session(&conn, call, outgoing, &id)
+        }
         "GetSession" => {
             let (id,): (String,) = args(call)?;
             let facts = Facts::connect().map_err(Error::facts)?;
@@ -549,6 +660,7 @@ struct Observer {
     owner: Option<String>,
     snapshot: Option<Snapshot>,
     session_owner: Option<String>,
+    local_blocks: String,
 }
 impl Observer {
     fn new() -> Self {
@@ -556,6 +668,7 @@ impl Observer {
             owner: None,
             snapshot: None,
             session_owner: None,
+            local_blocks: String::new(),
         }
     }
     fn set_state(&mut self, conn: &SyncConnection, state: Option<Snapshot>) {
@@ -571,11 +684,48 @@ impl Observer {
                 } else {
                     Vec::new()
                 };
-                emit_props(conn, PATH, MANAGER, s.props(), invalid);
+                emit_props(
+                    conn,
+                    PATH,
+                    MANAGER,
+                    s.props_with_local(&self.local_blocks),
+                    invalid,
+                );
             }
-            None => emit_props(conn, PATH, MANAGER, PropMap::new(), BACKEND_FIELDS.to_vec()),
+            None => emit_props(
+                conn,
+                PATH,
+                MANAGER,
+                self.block_property(None),
+                BACKEND_FIELDS
+                    .iter()
+                    .copied()
+                    .filter(|&p| p != "BlockInhibited")
+                    .collect(),
+            ),
         }
         self.snapshot = state;
+    }
+    fn block_property(&self, snapshot: Option<&Snapshot>) -> PropMap {
+        let native = snapshot.map_or("", |s| s.block.as_str());
+        let block = handle_inhibitors::merge([native, &self.local_blocks]);
+        PropMap::from([(
+            "BlockInhibited".into(),
+            Variant(Box::new(block) as Box<dyn dbus::arg::RefArg>),
+        )])
+    }
+    fn refresh_local(&mut self, conn: &SyncConnection, state: &State) {
+        let local = state.handles.blocked();
+        if self.local_blocks != local {
+            self.local_blocks = local;
+            emit_props(
+                conn,
+                PATH,
+                MANAGER,
+                self.block_property(self.snapshot.as_ref()),
+                vec![],
+            );
+        }
     }
     fn refresh(&mut self, outgoing: &SyncConnection, state: &State) {
         let Ok(conn) = Connection::new_system() else {
@@ -726,8 +876,13 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut observer = Observer::new();
     observer.refresh(&conn, &state);
     let state_for_signals = state.clone();
+    let observer = Arc::new(Mutex::new(observer));
+    let signal_observer = observer.clone();
     let observe = Box::new(move |signal, conn: &SyncConnection| {
-        observer.signal(conn, &state_for_signals, signal);
+        signal_observer
+            .lock()
+            .unwrap()
+            .signal(conn, &state_for_signals, signal);
         true
     });
     let observer_rule = MatchRule::new_signal(native::OBSERVER, "ActionStarting");
@@ -758,10 +913,16 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     {
         return Err("org.freedesktop.login1 is already owned".into());
     }
+    let watch_conn = conn.clone();
+    let watch_state = state.clone();
+    thread::Builder::new()
+        .name("login1-seat-facts".into())
+        .spawn(move || seat_objects::watch(&watch_conn, &watch_state))?;
     if let Some(mut pipe) = ready {
         pipe.write_all(b"\n")?;
     }
     loop {
         conn.process(Duration::from_millis(100))?;
+        observer.lock().unwrap().refresh_local(&conn, &state);
     }
 }

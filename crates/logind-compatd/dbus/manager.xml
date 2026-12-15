@@ -11,8 +11,10 @@
     <method name="CanHibernate"><arg type="s" direction="out"/></method>
     <method name="CanHybridSleep"><arg type="s" direction="out"/></method>
     <method name="Inhibit"><arg type="s" direction="in" name="what"/><arg type="s" direction="in" name="who"/><arg type="s" direction="in" name="why"/><arg type="s" direction="in" name="mode"/><arg type="h" direction="out"/></method>
+    <method name="ListInhibitors"><arg type="a(ssssuu)" direction="out"/></method>
     <method name="GetSession"><arg type="s" direction="in"/><arg type="o" direction="out"/></method>
     <method name="GetSessionByPID"><arg type="u" direction="in"/><arg type="o" direction="out"/></method>
+    <method name="LockSession"><arg type="s" direction="in" name="id"/></method>
     <property name="LidClosed" type="b" access="read"/>
     <property name="PreparingForSleep" type="b" access="read"/>
     <property name="PreparingForShutdown" type="b" access="read"/>

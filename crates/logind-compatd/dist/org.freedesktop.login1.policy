@@ -53,4 +53,24 @@
     <description>Delay system sleep</description><message>Authentication is required to delay system sleep.</message>
     <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
   </action>
+  <action id="org.freedesktop.login1.inhibit-handle-power-key">
+    <description>Hold system power key handling</description><message>Authentication is required to hold system power key handling.</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.freedesktop.login1.inhibit-handle-suspend-key">
+    <description>Hold system suspend key handling</description><message>Authentication is required to hold system suspend key handling.</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.freedesktop.login1.inhibit-handle-hibernate-key">
+    <description>Hold system hibernate key handling</description><message>Authentication is required to hold system hibernate key handling.</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.freedesktop.login1.inhibit-handle-lid-switch">
+    <description>Hold system lid switch handling</description><message>Authentication is required to hold system lid switch handling.</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.freedesktop.login1.lock-sessions">
+    <description>Lock another login session</description><message>Authentication is required to lock another login session.</message>
+    <defaults><allow_any>auth_admin_keep</allow_any><allow_inactive>auth_admin_keep</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+  </action>
 </policyconfig>

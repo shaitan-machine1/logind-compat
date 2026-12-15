@@ -14,7 +14,13 @@ const SYSTEM_PATH: &str = "/org/SGLogin/SeatPowerd/System";
 pub const PROPS: &str = "org.freedesktop.DBus.Properties";
 
 pub fn owner(conn: &Connection, name: &str) -> Result<String> {
-    let (owner,): (String,) = dbus_call(conn, "GetNameOwner", (name,)).map_err(Error::facts)?;
+    let (owner,): (String,) = dbus_call(conn, "GetNameOwner", (name,)).map_err(|errno| {
+        if errno == libc::EHOSTDOWN {
+            Error::new("org.freedesktop.DBus.Error.NameHasNoOwner", name)
+        } else {
+            Error::facts(errno)
+        }
+    })?;
     let (uid,): (u32,) =
         dbus_call(conn, "GetConnectionUnixUser", (&owner,)).map_err(Error::facts)?;
     if uid != 0 {
@@ -67,7 +73,7 @@ impl Snapshot {
             lid,
         })
     }
-    pub fn props(&self) -> PropMap {
+    pub fn props_with_local(&self, local: &str) -> PropMap {
         let mut props = PropMap::new();
         props.insert("PreparingForSleep".into(), Variant(Box::new(self.sleep)));
         props.insert(
@@ -80,7 +86,10 @@ impl Snapshot {
         );
         props.insert(
             "BlockInhibited".into(),
-            Variant(Box::new(self.block.clone())),
+            Variant(Box::new(crate::handle_inhibitors::merge([
+                self.block.as_str(),
+                local,
+            ]))),
         );
         props.insert(
             "DelayInhibited".into(),

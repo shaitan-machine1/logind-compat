@@ -3,10 +3,8 @@ use dbus::{
     arg::{AppendAll, ReadAll},
     blocking::Connection,
 };
-use lib_sessiond::{
-    ErrorCode, ProcessHandle,
-    inventory::{Inventory, SessionRecord},
-};
+pub use lib_sessiond::inventory::SessionRecord;
+use lib_sessiond::{ErrorCode, ProcessHandle, inventory::Inventory};
 use std::{
     cell::OnceCell,
     collections::{BTreeMap, HashMap},
@@ -100,7 +98,7 @@ impl Facts {
         result
     }
 
-    pub fn seats(&self) -> Result<BTreeMap<String, SeatFacts>> {
+    pub fn context_seats(&self) -> Result<BTreeMap<String, SeatFacts>> {
         let (contexts,): (Vec<(String, bool)>,) = self.seat_call("ListSeats", ())?;
         let mut seats = BTreeMap::<String, SeatFacts>::new();
         for (seat, tty) in contexts {
@@ -118,6 +116,11 @@ impl Facts {
                 return Err(libc::EPROTO);
             }
         }
+        Ok(seats)
+    }
+
+    pub fn seats(&self) -> Result<BTreeMap<String, SeatFacts>> {
+        let mut seats = self.context_seats()?;
         for device in seat_udev::enumerate_devices().map_err(|_| libc::EIO)? {
             if device.master_of_seat || device.kind == seat_udev::DeviceKind::Drm {
                 let facts = seats.entry(device.seat.to_string()).or_default();
@@ -173,27 +176,39 @@ impl Facts {
         self.activity_of(&self.record(sid)?)
     }
     pub fn activity_of(&self, record: &SessionRecord) -> Result<bool> {
-        let Some(seat) = seat_of(record)? else {
+        if seat_of(record)?.is_none() {
             return Ok(true);
+        }
+        Ok(self
+            .live_seat_context(record)?
+            .is_some_and(|(_, _, active)| active))
+    }
+
+    /// Verify the PAM-recorded seat against the live exact-master context.
+    /// The tuple is (seat, VT, effective), not a grant or a credential.
+    pub fn live_seat_context(&self, record: &SessionRecord) -> Result<Option<(String, u32, bool)>> {
+        let Some(seat) = seat_of(record)? else {
+            return Ok(None);
         };
         let Some(master) = self.inventory.live_master(record).map_err(session_errno)? else {
-            return Ok(false);
+            return Ok(None);
         };
         let result: Result<(Context,)> = self.seat_call(
             "GetContextByMasterPid",
             (seat, master.pid, master.start_time),
         );
         match result {
-            Ok(((_, context_seat, _, pid, start, active, _, effective),))
+            Ok(((_, context_seat, vt, pid, start, active, _, effective),))
                 if context_seat == seat
                     && pid == master.pid
                     && start == master.start_time
+                    && vt <= 63
                     && (!effective || active) =>
             {
-                Ok(effective)
+                Ok(Some((context_seat, vt, effective)))
             }
             Ok(_) => Err(libc::EPROTO),
-            Err(libc::ENODATA) => Ok(false),
+            Err(libc::ENODATA) => Ok(None),
             Err(e) => Err(e),
         }
     }
@@ -225,6 +240,9 @@ fn io_errno(e: io::Error) -> i32 {
 
 pub struct Process(ProcessHandle);
 impl Process {
+    pub fn pid(&self) -> u32 {
+        self.0.identity().pid
+    }
     pub fn open(pid: libc::pid_t) -> Result<Self> {
         if pid < 0 {
             return Err(libc::EINVAL);
