@@ -149,8 +149,15 @@ printf '%s\n' 'root:x:0:0:root:/root:/bin/sh' 'polkitd:x:102:102:polkitd:/:/usr/
     'nobody:x:65534:65534:nobody:/var/empty:/usr/bin/nologin' \
     "tester:x:1000:1000:tester:/home/test:$tester_shell" > "$stage/passwd"
 printf '%s\n' 'root:x:0:' 'wheel:x:10:' 'nobody:x:65534:' 'polkitd:x:102:' 'tester:x:1000:' > "$stage/group"
+usr_view=(--ro-bind /usr /usr)
+if [[ $mode == pam && -f $SGLOGIN_SESSIOND_FIXTURE_DIR/packaged-launcher ]]; then
+    # The package's launcher has a fixed /usr/libexec path. Overlay the
+    # fixture provider without requiring /usr/libexec to exist on the host.
+    install -Dm755 "$SGLOGIN_SESSIOND_FIXTURE_DIR/manager" "$stage/fixture-usr/libexec/user-service-manager"
+    usr_view=(--overlay-src /usr --overlay-src "$stage/fixture-usr" --ro-overlay /usr)
+fi
 common=(--unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session
-    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64
+    "${usr_view[@]}" --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64
     --proc /proc --dev /dev --tmpfs /dev/shm --tmpfs /run --tmpfs /tmp --tmpfs /sys --tmpfs /var --tmpfs /home
     --dir /etc --ro-bind "$stage/passwd" /etc/passwd --ro-bind "$stage/group" /etc/group
     --perms 0755 --dir /compat-lib
@@ -228,11 +235,6 @@ base() {
 pam() {
     build_probe
     local fixture_pam=$stage/pam.d line
-    local launcher=()
-    if [[ -f $SGLOGIN_SESSIOND_FIXTURE_DIR/packaged-launcher ]]; then
-        install -Dm755 "$SGLOGIN_SESSIOND_FIXTURE_DIR/manager" "$stage/libexec/user-service-manager"
-        launcher=(--overlay-src /usr/libexec --overlay-src "$stage/libexec" --ro-overlay /usr/libexec)
-    fi
     for command in login ssh sshd ssh-keygen ip; do
         command -v "$command" >/dev/null || { echo "SKIP: $command is required for frontend probes" >&2; return 77; }
     done
@@ -254,7 +256,7 @@ pam() {
             'session include fixture' > "$fixture_pam/$service"
     done
     printf '%s\n' /fixture-shell/login-shell > "$stage/shells"
-    run "${launcher[@]}" --ro-bind "$SGLOGIN_SESSIOND_FIXTURE_DIR" /sessiond-fixture \
+    run --ro-bind "$SGLOGIN_SESSIOND_FIXTURE_DIR" /sessiond-fixture \
         --ro-bind "$fixture_pam" /etc/pam.d --ro-bind "$stage/probe" /probe \
         --perms 0755 --dir /fixture-shell --ro-bind "$stage/fixture-login-shell" /fixture-shell/login-shell \
         --ro-bind "$stage/shells" /etc/shells \
