@@ -411,10 +411,10 @@ mod tests {
         let row = |sid: &str, class: &str, kind: &str| SessionRecord {
             sid: sid.into(),
             uid: 1000,
-            master: lib_sessiond::ProcessIdentity {
+            master: Some(lib_sessiond::ProcessIdentity {
                 pid: 1,
                 start_time: 1,
-            },
+            }),
             attributes: [
                 ("XDG_SESSION_CLASS".into(), class.into()),
                 ("XDG_SESSION_TYPE".into(), kind.into()),

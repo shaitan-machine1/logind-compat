@@ -17,9 +17,7 @@ if [[ -n ${SGLOGIN_SESSIOND_PACKAGE-} ]]; then
     package=$out/package
     install -m755 "$package/usr/bin/sessiond" "$out/sessiond"
     install -m755 "$package/usr/libexec/sessiond/sessiond-user-launcher" "$out/sessiond-user-launcher"
-    for module in pam_sessiond_core pam_sessiond_ready; do
-        install -m755 "$package/usr/lib/security/$module.so" "$out/lib$module.so"
-    done
+    install -m755 "$package/usr/lib/security/pam_sessiond.so" "$out/libpam_sessiond.so"
     for stack in sessiond-session sessiond-user; do
         install -m644 "$package/etc/pam.d/$stack" "$out/$stack"
     done
@@ -28,7 +26,7 @@ if [[ -n ${SGLOGIN_SESSIOND_PACKAGE-} ]]; then
 else
     export CARGO_TARGET_DIR="$out/build" SESSIOND_USER_SERVICE_MANAGER=/sessiond-fixture/manager
     cargo build --manifest-path "$src/Cargo.toml" --locked
-    for f in sessiond sessiond-user-launcher libpam_sessiond_core.so libpam_sessiond_ready.so; do
+    for f in sessiond sessiond-user-launcher libpam_sessiond.so; do
         install -m755 "$out/build/debug/$f" "$out/$f"
     done
     install -m644 "$src/dist/pam/sessiond-user" "$out/sessiond-user"

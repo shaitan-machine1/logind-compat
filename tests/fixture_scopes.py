@@ -7,14 +7,20 @@ MOUNT = Path('/sys/fs/cgroup')
 UID = 1000
 SID = '0123456789abcdef0123456789abcdef'
 SSH = 'e123456789abcdef0123456789abcdef'
-SCOPE = MOUNT / 'sessiond/user/1000/session' / SID
+SCOPE = MOUNT / 'sessiond/1000/session' / SID
 
 
 def require_fixture():
     assert os.geteuid() == 0
-    assert any(line.split()[3].startswith('/sglogin-tests/')
-               and line.split()[4] == str(MOUNT)
-               for line in Path('/proc/self/mountinfo').read_text().splitlines())
+    roots = [line.split()[3] for line in Path('/proc/self/mountinfo').read_text().splitlines()
+             if line.split()[4] == str(MOUNT) and ' - cgroup2 ' in line]
+    if any(root.startswith('/sglogin-tests/') for root in roots):
+        return
+    # The PAM fixture enters a fresh cgroup namespace rooted at its own
+    # disposable scope so local close can exercise hierarchy-root movement.
+    assert roots == ['/']
+    assert os.readlink('/proc/self/ns/cgroup') == os.environ['SGLOGIN_FIXTURE_CGROUP_NS']
+    assert MOUNT.stat().st_ino == int(os.environ['SGLOGIN_FIXTURE_CGROUP_INODE'])
 
 
 def attributes(scope, fields):
@@ -27,7 +33,7 @@ def attributes(scope, fields):
 
 def record(pid, sid=SID, uid=UID, **fields):
     require_fixture()
-    scope = MOUNT / f'sessiond/user/{uid}/session/{sid}'
+    scope = MOUNT / f'sessiond/{uid}/session/{sid}'
     scope.mkdir(parents=True, exist_ok=True)
     start = int(Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()[19])
     os.setxattr(scope, 'user.scoped.target.master', f'v2:{pid}:{start}'.encode())

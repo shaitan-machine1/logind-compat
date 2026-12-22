@@ -65,7 +65,7 @@ def run(mode):
             move(child.pid)
             snap = start([PROBE, 'snapshot', str(child.pid), unique, str(int(mode == 'artix'))], stdin=sp.PIPE)
             assert line(snap) == 'captured'
-            service = MOUNT / 'sessiond/user/1000/service'
+            service = MOUNT / 'sessiond/1000/manager'
             service.mkdir()
             move(child.pid, service)
             sp.run([PROBE, 'unavailable', str(child.pid), str(errno.ENXIO), '1'], check=True, timeout=6)

@@ -185,7 +185,32 @@ run() {
     fixture_count=$((fixture_count + 1))
     local scope=$fixture/run-$fixture_count
     "${root[@]}" mkdir -- "$scope"
-    "${root[@]}" bwrap "${common[@]}" --perms 0755 --dir /sys/fs --bind "$scope" /sys/fs/cgroup "$@"
+    if [[ $mode == pam ]]; then
+        # Only the PAM lifecycle probe needs writable hierarchy-root movement.
+        # Enter the owned leaf first and mount its cgroup namespace root in a
+        # private mount namespace, then pass that view into the sandbox.
+        "${root[@]}" bash -euc '
+            scope=$1 count=$2; shift 2
+            inode=$(stat -Lc %i -- "$scope")
+            outer=$(readlink /proc/self/ns/cgroup)
+            printf "%s\n" "$$" > "$scope/cgroup.procs"
+            exec unshare --cgroup --mount --propagation private bash -euc '\''
+                inode=$1 outer=$2 count=$3; shift 3
+                ns=$(readlink /proc/self/ns/cgroup)
+                [[ $ns != "$outer" && $(findmnt -no PROPAGATION /) == private ]]
+                [[ $(< /proc/self/cgroup) == 0::/ ]]
+                mount -t cgroup2 none /sys/fs/cgroup
+                [[ $(stat -Lc %i /sys/fs/cgroup) == "$inode" ]]
+                opts=("${@:1:count}"); shift "$count"
+                exec bwrap "${opts[@]}" --cap-add CAP_SYS_ADMIN --perms 0755 --dir /sys/fs \
+                    --bind /sys/fs/cgroup /sys/fs/cgroup \
+                    --setenv SGLOGIN_FIXTURE_CGROUP_NS "$ns" \
+                    --setenv SGLOGIN_FIXTURE_CGROUP_INODE "$inode" "$@"
+            '\'' fixture "$inode" "$outer" "$count" "$@"
+        ' fixture "$scope" "${#common[@]}" "${common[@]}" "$@"
+    else
+        "${root[@]}" bwrap "${common[@]}" --perms 0755 --dir /sys/fs --bind "$scope" /sys/fs/cgroup "$@"
+    fi
 }
 build_probe() {
     local include=${SGLOGIN_LIBELOGIND_INCLUDE:-$(dirname -- "$sdk")/../include/elogind}
@@ -214,8 +239,7 @@ pam() {
     mkdir -- "$fixture_pam"
     install -m755 "$repo/tests/pam-observer.sh" "$stage/fixture-login-shell"
     while IFS= read -r line; do
-        line=${line/pam_sessiond_core.so/\/sessiond-fixture\/libpam_sessiond_core.so}
-        line=${line/pam_sessiond_ready.so/\/sessiond-fixture\/libpam_sessiond_ready.so}
+        line=${line/pam_sessiond.so/\/sessiond-fixture\/libpam_sessiond.so}
         printf '%s\n' "$line"
     done < "$SGLOGIN_SESSIOND_FIXTURE_DIR/sessiond-session" > "$fixture_pam/sessiond-session"
     while IFS= read -r line; do

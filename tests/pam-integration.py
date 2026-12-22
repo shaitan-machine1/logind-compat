@@ -18,10 +18,11 @@ from fixture_scopes import MOUNT, member_command, require_fixture
 NATIVE = Path('/sessiond-fixture')
 WORK = Path('/run/sessiond-stage')
 PAM = Path('/etc/pam.d')
+SHARED = Path('/run/user/1000')
 
 
-def wait(test, detail):
-    until = time.monotonic() + 10
+def wait(test, detail, timeout=10):
+    until = time.monotonic() + timeout
     while time.monotonic() < until:
         if test():
             return
@@ -41,13 +42,6 @@ def main():
     (WORK / 'banner').write_text('Disposable SGLogin session banner\n')
     conf = WORK / 'sessiond.conf'
     conf.write_text(f'''cgroup_root = "{MOUNT}"
-runtime_parent = "{WORK}/runtime"
-[session]
-close_grace = "100ms"
-[session.shutdown]
-mode = "scope"
-master_timeout = "100ms"
-scope_timeout = "200ms"
 [user_service_manager]
 min_uid = 1000
 launcher = "{NATIVE}/sessiond-user-launcher"
@@ -117,7 +111,8 @@ scope_timeout = "200ms"
         child = reply(['/probe', 'pam', str(PAM), 'tester', kind], stdin=sp.PIPE, stderr=sp.PIPE)
         assert line(child) == '0', child.stderr.read()
         sid, runtime = child.stdout.readline().split()
-        assert len(sid) == 32 and runtime == str(WORK / 'runtime/1000'), (sid, runtime)
+        assert len(sid) == 32 and runtime == str(SHARED), (sid, runtime)
+        assert Path(runtime).is_mount() and (Path('/run/session') / sid).is_mount()
         assert select.select([child.stderr], [], [], 5)[0]
         assert child.stderr.readline() == 'Disposable SGLogin session banner\n'
         return child, sid, Path(runtime)
@@ -162,8 +157,11 @@ scope_timeout = "200ms"
         finally:
             os.close(slave)
             os.close(master)
-        wait(lambda: sdk.sd_get_sessions(None) == 0 and not (WORK / 'runtime/1000').exists(),
-             'stock login scope and manager cleanup')
+        wait(lambda: sdk.sd_get_sessions(None) == 0 and not (Path('/run/session') / sid).exists(),
+             'stock login scope and local runtime cleanup')
+        # A quick login can close before a snapshot sees it. Shared teardown
+        # must not depend on the ten-second maintenance sweep.
+        wait(lambda: not SHARED.exists(), 'stock login shared runtime and manager cleanup', timeout=5)
 
         # All sockets and keys below are private to the disposable test. No
         # host sshd configuration, agent, credentials or network are visible.
@@ -214,7 +212,9 @@ PrintMotd no
         client.stdin.write(b'close\n')
         client.stdin.close()
         assert client.wait(timeout=10) == 0
-        wait(lambda: sdk.sd_get_sessions(None) == 0, 'stock SSH scope cleanup')
+        wait(lambda: sdk.sd_get_sessions(None) == 0 and not (Path('/run/session') / sid).exists(),
+             'stock SSH scope and local runtime cleanup')
+        wait(lambda: not SHARED.exists(), 'stock SSH shared runtime and manager cleanup', timeout=5)
         print('Stock login on a private PTY and stock loopback SSH publish no class')
 
     def close_session(child):
@@ -223,12 +223,9 @@ PrintMotd no
         assert child.wait(timeout=10) == 0, child.stderr.read()
         assert child.stderr.read() == '', 'unexpected extra banner or PAM diagnostics'
 
-    try:
-        bus = reply(['dbus-daemon', '--nofork', '--config-file=' + str(bus_file), '--print-address=1'])
-        assert line(bus).startswith(address)
-        bus_path.chmod(0o777)
-        control = MOUNT / 'fixture-daemon'
-        control.mkdir()
+    control = MOUNT / 'fixture-daemon'
+
+    def start_daemon():
         read_fd, write_fd = os.pipe()
         try:
             daemon = sp.Popen(member_command([str(NATIVE / 'sessiond'), '--config', str(conf),
@@ -241,15 +238,29 @@ PrintMotd no
             assert os.read(read_fd, 1) == b'\n' and daemon.poll() is None
         finally:
             os.close(read_fd)
+        return daemon
+
+    def sampled(fd, count):
+        assert sdk.sd_get_sessions(None) == count
+        assert sdk.sd_login_monitor_flush(monitor) == 0
+        return not select.select([fd], [], [], 0)[0]
+
+    try:
+        bus = reply(['dbus-daemon', '--nofork', '--config-file=' + str(bus_file), '--print-address=1'])
+        assert line(bus).startswith(address)
+        bus_path.chmod(0o777)
+        control.mkdir()
+        daemon = start_daemon()
         assert sdk.sd_get_sessions(None) == 0
         assert sdk.sd_login_monitor_new(b'session', c.byref(monitor)) == 0
         fd = sdk.sd_login_monitor_get_fd(monitor)
         assert select.select([fd], [], [], 5)[0], 'monitor did not enroll'
-        assert sdk.sd_login_monitor_flush(monitor) == 0
+        wait(lambda: sampled(fd, 0), 'consume initial monitor invalidation')
         greetd, graphical, runtime = open_session('greetd')
         assert select.select([fd], [], [], 5)[0], 'native SessionNew did not invalidate the monitor'
         assert sdk.sd_login_monitor_flush(monitor) == 0
         manager = runtime / 'manager-instance'
+        wait(manager.exists, 'asynchronous manager readiness')
         original = manager.read_text()
         assert sdk.sd_get_sessions(None) == 1, 'manager added a synthetic session'
         getter('sd_session_get_class', graphical, 'user')
@@ -262,12 +273,38 @@ PrintMotd no
         getter('sd_session_get_tty', vt_id, 'tty12')
         for child in (vt, ssh, greetd):
             close_session(child)
-        wait(lambda: sdk.sd_get_sessions(None) == 0 and not manager.exists(), 'scope/manager cleanup')
+        wait(lambda: sdk.sd_get_sessions(None) == 0 and not SHARED.exists(), 'scope/manager cleanup')
         print('Native PAM publication, stock limits and MOTD, and private manager startup/reuse/drain passed')
+
+        # Querying is containment-derived, not a cache of lifecycle signals.
+        # Leave while the sender is down, then refresh on owner replacement.
+        wait(lambda: sampled(fd, 0), 'consume outstanding lifecycle invalidations')
+        offline, _, _ = open_session('greetd')
+        assert select.select([fd], [], [], 5)[0], 'missing invalidation for the offline-close login'
+        wait(lambda: sampled(fd, 1), 'consume the login invalidation')
+        daemon.terminate()
+        assert daemon.wait(timeout=5) == 0
+        assert select.select([fd], [], [], 5)[0], 'missing invalidation on owner loss'
+        wait(lambda: sampled(fd, 1), 'read live login without the daemon')
+        close_session(offline)
+        assert sdk.sd_get_sessions(None) == 0 and SHARED.is_mount()
+        daemon = start_daemon()
+        assert select.select([fd], [], [], 5)[0], 'missing invalidation after owner replacement'
+        wait(lambda: sampled(fd, 0), 'refresh inventory after unannounced close')
+        wait(lambda: not SHARED.exists(), 'reconcile shared mount after daemon restart')
+        print('Monitor owner loss/replacement and inventory recovery after offline close passed')
         inspect_frontends()
     finally:
         if sys.exc_info()[0]:
             print(*tuple(logged), sep='\n', file=sys.stderr, flush=True)
+            for path in sorted((MOUNT / 'sessiond').glob('1000/**/*')):
+                try:
+                    print(path, os.listxattr(path), (path / 'cgroup.events').read_text(), file=sys.stderr)
+                except (FileNotFoundError, NotADirectoryError):
+                    pass
+            for path in (Path('/run/session'), Path('/run/user')):
+                if path.is_dir():
+                    print(path, [(p.name, p.is_mount()) for p in path.iterdir()], file=sys.stderr)
         if monitor.value:
             sdk.sd_login_monitor_unref(monitor)
         for child in reversed(children):

@@ -15,7 +15,7 @@ use std::{
 const SID: &str = "0123456789abcdef0123456789abcdef";
 const SESSION: &str = "org.SGLogin.Sessiond1.Manager";
 const CONTEXT: &str = "org.SGLogin.SeatContextd.Manager";
-const BASE: &str = "/sys/fs/cgroup/sessiond/user/1000/session";
+const BASE: &str = "/sys/fs/cgroup/sessiond/1000/session";
 
 fn assert_fixture() {
     let mounts = fs::read_to_string("/proc/self/mountinfo").unwrap();
